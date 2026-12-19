@@ -1,0 +1,206 @@
+/* ═══════════════════════════════════════════════════════════
+   THEME: DESIGNER (The Grid Master)
+   ─────────────────────────────────────────────────────────
+   Brutalist, strict Swiss geometry, hyper-clean.
+   Pure white backgrounds, Helvetica-style typography,
+   snappy precise motion.
+   
+   Personality: Rational, systematic, bold, uncompromising.
+   ═══════════════════════════════════════════════════════════ */
+
+:root[data-theme="designer"] {
+  /* ─── COLOR: PURE SWISS PALETTE ─── */
+  --color-bg-primary:    #FFFFFF;      /* Pure white */
+  --color-bg-secondary:  #F8F8F8;     /* Slight gray */
+  --color-bg-elevated:   #F0F0F0;     /* Elevated surface */
+  --color-text-primary:  #000000;     /* Pure black */
+  --color-text-secondary: #333333;    /* Dark gray */
+  --color-text-muted:    #666666;     /* Medium gray */
+  --color-border:        #000000;     /* Black borders */
+  
+  /* Accent: Swiss red */
+  --color-accent:        #FF0000;
+
+  /* ─── TYPOGRAPHY: HELVETICA-STYLE SANS ─── */
+  --font-display: 'Helvetica Neue', 'Arial', sans-serif;
+  --font-body:    'Helvetica Neue', 'Arial', sans-serif;
+  --font-mono:    'SF Mono', 'Consolas', monospace;
+
+  /* Neutral tracking, very Swiss */
+  --tracking-tighter: -0.02em;
+  --tracking-tight:   -0.01em;
+  --tracking-normal:  0;
+  --tracking-wide:    0.02em;
+  --tracking-wider:   0.05em;
+  --tracking-widest:  0.1em;
+
+  /* ─── MOTION: SNAPPY, PRECISE, GRID-ALIGNED ─── */
+  /* Primary easing: Quick, decisive */
+  --ease-primary:   var(--ease-snappy);
+  --ease-secondary: var(--ease-gentle);
+  --ease-interactive: var(--ease-snappy);
+  --ease-reveal:    var(--ease-dramatic);
+
+  /* Fast, precise timing */
+  --duration-instant:   80ms;
+  --duration-fast:      150ms;
+  --duration-normal:    300ms;
+  --duration-slow:      500ms;
+  --duration-dramatic:  800ms;
+  --duration-epic:      1200ms;
+
+  /* ─── THEME-SPECIFIC CUSTOM PROPERTIES ─── */
+  /* Strict grid */
+  --grid-unit: 8px;
+  --grid-gap: calc(var(--grid-unit) * 4);
+  
+  /* Bold borders */
+  --border-thick: 3px solid var(--color-text-primary);
+  --border-thin: 1px solid var(--color-text-primary);
+}
+
+/* ─── THEME-SPECIFIC COMPONENT STYLES ─── */
+
+/* Hero title: Bold, uppercase, tight tracking */
+[data-theme="designer"] .hero-type__title,
+[data-theme="designer"] .hero-media__title {
+  text-transform: uppercase;
+  font-weight: var(--weight-black);
+  letter-spacing: var(--tracking-tight);
+  line-height: 0.85;
+}
+
+/* Accent word in red */
+[data-theme="designer"] .hero-type__accent {
+  color: var(--color-accent);
+  font-style: normal;
+  font-weight: var(--weight-black);
+}
+
+/* Navigation: Ultra-clean, no uppercase */
+[data-theme="designer"] .nav__link-text {
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wider);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-xs);
+}
+
+[data-theme="designer"] .nav__link-indicator {
+  background: var(--color-accent);
+  height: 3px;
+}
+
+/* Gallery with strict grid, black borders */
+[data-theme="designer"] .gallery-masonry__image-wrapper {
+  border: var(--border-thin);
+}
+
+[data-theme="designer"] .gallery-masonry__item:hover .gallery-masonry__image-wrapper {
+  border-color: var(--color-accent);
+}
+
+[data-theme="designer"] .gallery-masonry__caption {
+  font-weight: var(--weight-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wider);
+  font-size: var(--text-xs);
+}
+
+/* Buttons: Bold, black, red on hover */
+[data-theme="designer"] .hero-media__cta,
+[data-theme="designer"] .hero-split__cta {
+  border: var(--border-thick);
+  background: transparent;
+  color: var(--color-text-primary);
+  font-weight: var(--weight-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wider);
+}
+
+[data-theme="designer"] .hero-media__cta:hover,
+[data-theme="designer"] .hero-split__cta:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-bg-primary);
+}
+
+/* Content blocks with bold borders */
+[data-theme="designer"] .content-editorial {
+  border-top: var(--border-thick);
+  border-bottom: var(--border-thick);
+}
+
+[data-theme="designer"] .content-editorial__title {
+  text-transform: uppercase;
+  font-weight: var(--weight-black);
+  letter-spacing: var(--tracking-tight);
+}
+
+/* Manifesto: Ultra-bold */
+[data-theme="designer"] .content-manifesto__text {
+  text-transform: uppercase;
+  font-weight: var(--weight-black);
+  letter-spacing: var(--tracking-tight);
+}
+
+/* Contact: Clean, bold */
+[data-theme="designer"] .contact__heading {
+  text-transform: uppercase;
+  font-weight: var(--weight-black);
+  letter-spacing: var(--tracking-tight);
+}
+
+[data-theme="designer"] .contact__input {
+  border-bottom: var(--border-thin);
+}
+
+[data-theme="designer"] .contact__input:focus {
+  border-color: var(--color-accent);
+}
+
+/* Footer: Bold, structured */
+[data-theme="designer"] .footer {
+  border-top: var(--border-thick);
+}
+
+[data-theme="designer"] .footer__brand-name {
+  font-weight: var(--weight-black);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wider);
+}
+
+[data-theme="designer"] .footer__social-link {
+  font-weight: var(--weight-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wider);
+  font-size: var(--text-xs);
+}
+
+[data-theme="designer"] .footer__social-link::after {
+  background: var(--color-accent);
+  height: 3px;
+}
+
+/* Selection color */
+[data-theme="designer"] ::selection {
+  background: var(--color-accent);
+  color: var(--color-bg-primary);
+}
+
+/* ─── CUSTOM SCROLLBAR ─── */
+[data-theme="designer"] ::-webkit-scrollbar {
+  width: 10px;
+}
+
+[data-theme="designer"] ::-webkit-scrollbar-track {
+  background: var(--color-bg-primary);
+  border-left: var(--border-thin);
+}
+
+[data-theme="designer"] ::-webkit-scrollbar-thumb {
+  background: var(--color-text-primary);
+}
+
+[data-theme="designer"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent);
+}

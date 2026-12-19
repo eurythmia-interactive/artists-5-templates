@@ -1,0 +1,144 @@
+---
+/* ═══════════════════════════════════════════════════════════
+   BASE LAYOUT
+   ─────────────────────────────────────────────────────────
+   The foundational wrapper for every page. Imports:
+   - Design tokens (base, typography, motion)
+   - Core UI components (cursor, preloader, page transition, nav)
+   
+   All pages extend this layout. Theme-specific layouts
+   (ArtistTemplateLayout) layer on top of this.
+   
+   Props:
+   - title: string (page title for <title> and OG tags)
+   - description: string (meta description)
+   - ogImage: string (social sharing image URL)
+   - navLinks: Array<{label: string, href: string}>
+   - navVariant: 'default' | 'overlay' | 'minimal'
+   ═══════════════════════════════════════════════════════════ */
+
+import '@styles/tokens/index.css';
+import Preloader from '@core/Preloader.astro';
+import CustomCursor from '@core/CustomCursor.astro';
+import PageTransition from '@core/PageTransition.astro';
+import Navigation from '@core/Navigation.astro';
+import ScrollReveal from '@core/ScrollReveal.astro';
+
+const {
+  title = 'Artist Studio',
+  description = 'A modular design engine for artist portfolios',
+  ogImage = '/og-default.jpg',
+  navLinks = [
+    { label: 'Work', href: '#work' },
+    { label: 'About', href: '#about' },
+    { label: 'Contact', href: '#contact' },
+  ],
+  navVariant = 'default',
+} = Astro.props;
+
+const siteName = 'Studio';
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://example.com');
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href={canonicalURL} />
+    
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:site_name" content={siteName} />
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    
+    <!-- Favicon (inline SVG for zero requests) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>◆</text></svg>" />
+    
+    <!-- Preload critical fonts (if using custom fonts) -->
+    <!-- <link rel="preload" href="/fonts/display.woff2" as="font" type="font/woff2" crossorigin /> -->
+    
+    <title>{title} — {siteName}</title>
+  </head>
+  <body>
+    <!-- Preloader: First thing visible -->
+    <Preloader />
+    
+    <!-- Custom Cursor: Follows pointer across entire page -->
+    <CustomCursor />
+    
+    <!-- Page Transition: Overlay for navigation between pages -->
+    <PageTransition />
+    
+    <!-- Navigation: Fixed header -->
+    <Navigation logo={siteName} links={navLinks} variant={navVariant} />
+    
+    <!-- Scroll Reveal: Global animation observer -->
+    <ScrollReveal />
+    
+    <!-- Main Content Slot -->
+    <main id="main-content">
+      <slot />
+    </main>
+    
+    <!-- Skip to main content link (accessibility) -->
+    <a href="#main-content" class="skip-link">Skip to content</a>
+  </body>
+</html>
+
+<style>
+  /* ─── SKIP LINK (Accessibility) ─── */
+  .skip-link {
+    position: fixed;
+    top: var(--space-4);
+    left: var(--space-4);
+    z-index: calc(var(--z-modal) + 1);
+    padding: var(--space-3) var(--space-5);
+    background: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-wide);
+    border: 1px solid var(--color-border);
+    transform: translateY(-200%);
+    transition: transform var(--duration-fast) var(--ease-interactive);
+  }
+
+  .skip-link:focus {
+    transform: translateY(0);
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  /* ─── MAIN CONTENT ─── */
+  main {
+    position: relative;
+    width: 100%;
+  }
+
+  /* ─── SCROLL SNAP HINT ─── */
+  /* Pages can opt into scroll snapping by adding data-scroll-snap */
+  [data-scroll-snap] {
+    scroll-snap-type: y mandatory;
+    overflow-y: scroll;
+    height: 100vh;
+  }
+
+  [data-scroll-snap] > * {
+    scroll-snap-align: start;
+  }
+</style>

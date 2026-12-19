@@ -1,0 +1,252 @@
+---
+/* ═══════════════════════════════════════════════════════════
+   CUSTOM CURSOR
+   ─────────────────────────────────────────────────────────
+   A hollow circle that trails the pointer with inertia.
+   Expands and inverts on interactive elements.
+   Falls back to native cursor on touch devices.
+   
+   Zero dependencies — pure CSS + tiny vanilla JS.
+   ═══════════════════════════════════════════════════════════ */
+---
+
+<client:only />
+<div class="cursor" id="custom-cursor" aria-hidden="true">
+  <div class="cursor__dot"></div>
+  <div class="cursor__ring"></div>
+</div>
+
+<style>
+  /* ─── Only show custom cursor on non-touch, non-reduced-motion ─── */
+  @media (hover: hover) and (pointer: fine) {
+    /* Hide native cursor globally when custom cursor is active */
+    html.cursor-active,
+    html.cursor-active * {
+      cursor: none !important;
+    }
+  }
+
+  .cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: var(--z-cursor);
+    pointer-events: none;
+    mix-blend-mode: difference;
+    /* Hide on touch devices */
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cursor {
+      display: block;
+    }
+  }
+
+  /* ─── DOT: The precise center point ─── */
+  .cursor__dot {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: var(--color-text-primary);
+    border-radius: var(--radius-round);
+    transform: translate(-50%, -50%);
+    transition:
+      width var(--duration-fast) var(--ease-snappy),
+      height var(--duration-fast) var(--ease-snappy),
+      opacity var(--duration-fast) var(--ease-snappy);
+    will-change: transform;
+  }
+
+  /* ─── RING: The trailing hollow circle ─── */
+  .cursor__ring {
+    position: absolute;
+    width: 36px;
+    height: 36px;
+    border: 1.5px solid var(--color-text-primary);
+    border-radius: var(--radius-round);
+    transform: translate(-50%, -50%);
+    transition:
+      width var(--duration-normal) var(--ease-bounce),
+      height var(--duration-normal) var(--ease-bounce),
+      border-color var(--duration-fast) var(--ease-snappy),
+      background var(--duration-fast) var(--ease-snappy),
+      opacity var(--duration-fast) var(--ease-snappy);
+    will-change: transform;
+  }
+
+  /* ─── HOVER STATE: Interactive elements ─── */
+  /* Applied via JS when hovering links, buttons, etc. */
+  .cursor--hover .cursor__dot {
+    width: 0;
+    height: 0;
+    opacity: 0;
+  }
+
+  .cursor--hover .cursor__ring {
+    width: 56px;
+    height: 56px;
+    background: var(--color-text-primary);
+    border-color: var(--color-text-primary);
+    /* The dot disappears, ring fills — creating an inverted circle */
+  }
+
+  /* ─── TEXT HOVER: Slightly different for text links ─── */
+  .cursor--text .cursor__dot {
+    width: 0;
+    height: 0;
+    opacity: 0;
+  }
+
+  .cursor--text .cursor__ring {
+    width: 48px;
+    height: 48px;
+    border-width: 1px;
+  }
+
+  /* ─── MEDIA HOVER: For images/video thumbnails ─── */
+  .cursor--media .cursor__dot {
+    width: 0;
+    height: 0;
+    opacity: 0;
+  }
+
+  .cursor--media .cursor__ring {
+    width: 72px;
+    height: 72px;
+    border-width: 1px;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  /* ─── HIDDEN STATE: When cursor leaves viewport ─── */
+  .cursor--hidden .cursor__dot,
+  .cursor--hidden .cursor__ring {
+    opacity: 0;
+  }
+
+  /* ─── CLICK STATE: Brief squeeze feedback ─── */
+  .cursor--click .cursor__ring {
+    width: 28px;
+    height: 28px;
+    transition-duration: var(--duration-instant);
+  }
+
+  .cursor--click .cursor__dot {
+    width: 4px;
+    height: 4px;
+    transition-duration: var(--duration-instant);
+  }
+</style>
+
+<script>
+  /**
+   * Custom Cursor Controller
+   * ─────────────────────────────────────────────────────────
+   * Uses requestAnimationFrame for buttery 60fps tracking.
+   * The dot follows instantly; the ring trails with lerp (linear interpolation).
+   * State classes are toggled via mouseover/mouseout delegation.
+   */
+  (function initCursor() {
+    // Only initialize on devices with fine pointer + hover
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+    const cursor = document.getElementById('custom-cursor');
+    if (!cursor) return;
+
+    const dot = cursor.querySelector('.cursor__dot');
+    const ring = cursor.querySelector('.cursor__ring');
+
+    // Position state
+    let mouseX = 0, mouseY = 0;
+    let dotX = 0, dotY = 0;
+    let ringX = 0, ringY = 0;
+
+    // Lerp factor for the trailing ring (lower = more trail)
+    const RING_LERP = 0.15;
+    // Dot is nearly instant but slightly smoothed for polish
+    const DOT_LERP = 0.5;
+
+    // Enable custom cursor
+    document.documentElement.classList.add('cursor-active');
+
+    // Track mouse position
+    document.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+
+      // Unhide on first movement
+      cursor.classList.remove('cursor--hidden');
+    });
+
+    // Hide when mouse leaves the window
+    document.addEventListener('mouseleave', () => {
+      cursor.classList.add('cursor--hidden');
+    });
+
+    document.addEventListener('mouseenter', () => {
+      cursor.classList.remove('cursor--hidden');
+    });
+
+    // Click feedback
+    document.addEventListener('mousedown', () => {
+      cursor.classList.add('cursor--click');
+    });
+
+    document.addEventListener('mouseup', () => {
+      cursor.classList.remove('cursor--click');
+    });
+
+    // Interactive element detection via event delegation
+    const interactiveSelectors = 'a, button, [role="button"], input, select, textarea, label[for]';
+    const textSelectors = 'a:not([data-cursor]), [data-cursor="text"]';
+    const mediaSelectors = '[data-cursor="media"], img, video';
+
+    document.addEventListener('mouseover', (e) => {
+      const target = e.target;
+
+      // Reset states
+      cursor.classList.remove('cursor--hover', 'cursor--text', 'cursor--media');
+
+      if (target.closest(mediaSelectors)) {
+        cursor.classList.add('cursor--media');
+      } else if (target.closest(interactiveSelectors)) {
+        if (target.closest(textSelectors) && !target.closest(mediaSelectors)) {
+          cursor.classList.add('cursor--text');
+        } else {
+          cursor.classList.add('cursor--hover');
+        }
+      }
+    });
+
+    document.addEventListener('mouseout', (e) => {
+      const target = e.target;
+      const related = e.relatedTarget;
+
+      // Only reset if we've truly left the interactive element
+      if (target.closest(interactiveSelectors) && !target.contains(related)) {
+        cursor.classList.remove('cursor--hover', 'cursor--text', 'cursor--media');
+      }
+    });
+
+    // Animation loop — lerp-based trailing
+    function lerp(start, end, factor) {
+      return start + (end - start) * factor;
+    }
+
+    function animate() {
+      // Dot: near-instant follow
+      dotX = lerp(dotX, mouseX, DOT_LERP);
+      dotY = lerp(dotY, mouseY, DOT_LERP);
+      dot.style.transform = `translate(${dotX - 3}px, ${dotY - 3}px)`;
+
+      // Ring: smooth trailing follow
+      ringX = lerp(ringX, mouseX, RING_LERP);
+      ringY = lerp(ringY, mouseY, RING_LERP);
+      ring.style.transform = `translate(${ringX - 18}px, ${ringY - 18}px)`;
+
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+  })();
+</script>

@@ -1,0 +1,16 @@
+# Cloudflare Pages Redirects
+# ─────────────────────────────────────────────────────────
+# Format: from to status
+# ─────────────────────────────────────────────────────────
+
+# Force HTTPS (automatic on Cloudflare Pages, but explicit)
+# http://artists-5-templates.pages.dev/* https://artists-5-templates.pages.dev/:splat 301
+
+# WWW to non-WWW
+# https://www.artists-5-templates.pages.dev/* https://artists-5-templates.pages.dev/:splat 301
+
+# Example: Redirect old paths
+# /old-page /new-page 301
+
+# Example: Language redirects
+# /en/* /:splat 301

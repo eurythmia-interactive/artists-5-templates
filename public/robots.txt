@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://artists-5-templates.pages.dev/sitemap-index.xml
+
+# Disallow admin/api routes (if any)
+# Disallow: /admin/
+# Disallow: /api/

@@ -1,0 +1,137 @@
+---
+/* ═══════════════════════════════════════════════════════════
+   CONTENT: EDITORIAL TEXT BLOCK
+   ─────────────────────────────────────────────────────────
+   Long-form text with elegant typography. Drop cap option,
+   pull quotes, and proper paragraph spacing.
+   
+   Props:
+   - title: string (optional)
+   - content: string (HTML content)
+   - dropCap: boolean (first letter styled large)
+   - pullQuote: string (optional — highlighted quote)
+   - maxWidth: 'narrow' | 'normal' | 'wide'
+   ═══════════════════════════════════════════════════════════ */
+
+const {
+  title = '',
+  content = '',
+  dropCap = false,
+  pullQuote = '',
+  maxWidth = 'normal'
+} = Astro.props;
+
+const widthMap = {
+  narrow: 'var(--content-narrow)',
+  normal: '800px',
+  wide: '1000px',
+};
+const contentWidth = widthMap[maxWidth] || widthMap.normal;
+---
+
+<section class="content-editorial" style={`--content-width: ${contentWidth}`}>
+  <div class="content-editorial__inner">
+    {title && (
+      <h2 class="content-editorial__title" data-animate="slide-up">
+        {title}
+      </h2>
+    )}
+
+    <div
+      class={`content-editorial__body ${dropCap ? 'content-editorial__body--dropcap' : ''}`}
+      data-animate="fade-in"
+    >
+      <Fragment set:html={content} />
+    </div>
+
+    {pullQuote && (
+      <blockquote class="content-editorial__quote" data-animate="slide-up">
+        <p>{pullQuote}</p>
+      </blockquote>
+    )}
+  </div>
+</section>
+
+<style>
+  .content-editorial {
+    padding: var(--space-12) var(--gutter);
+    max-width: var(--content-width);
+    margin: 0 auto;
+  }
+
+  .content-editorial__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-7);
+  }
+
+  /* ─── TITLE ─── */
+  .content-editorial__title {
+    font-family: var(--font-display);
+    font-size: var(--text-fluid-2xl);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text-primary);
+    margin-bottom: var(--space-5);
+  }
+
+  /* ─── BODY TEXT ─── */
+  .content-editorial__body {
+    font-family: var(--font-body);
+    font-size: var(--text-fluid-base);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-secondary);
+  }
+
+  .content-editorial__body :global(p) {
+    margin-bottom: var(--space-5);
+  }
+
+  .content-editorial__body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  /* Drop cap */
+  .content-editorial__body--dropcap :global(p:first-of-type::first-letter) {
+    float: left;
+    font-family: var(--font-display);
+    font-size: 4.5em;
+    font-weight: var(--weight-bold);
+    line-height: 0.8;
+    padding-right: var(--space-3);
+    padding-top: var(--space-2);
+    color: var(--color-text-primary);
+  }
+
+  /* ─── PULL QUOTE ─── */
+  .content-editorial__quote {
+    position: relative;
+    padding: var(--space-8) 0;
+    padding-left: var(--space-7);
+    border-left: 2px solid var(--color-accent);
+    margin: var(--space-8) 0;
+  }
+
+  .content-editorial__quote p {
+    font-family: var(--font-display);
+    font-size: var(--text-fluid-lg);
+    font-weight: var(--weight-light);
+    font-style: italic;
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text-primary);
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    .content-editorial {
+      padding: var(--space-9) var(--gutter-mobile);
+    }
+
+    .content-editorial__quote {
+      padding-left: var(--space-5);
+    }
+  }
+</style>

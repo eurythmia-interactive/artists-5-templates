@@ -1,0 +1,394 @@
+---
+/* ═══════════════════════════════════════════════════════════
+   UTILITY: MEDIA PLAYER (Audio/Video)
+   ─────────────────────────────────────────────────────────
+   Minimalist player UI for audio tracks or video clips.
+   Custom controls overlay on native media element.
+   
+   Props:
+   - src: string (media URL)
+   - type: 'audio' | 'video'
+   - title: string (track/video title)
+   - artist: string (optional — for audio)
+   - poster: string (optional — video poster image)
+   - variant: 'inline' | 'fullscreen'
+   ═══════════════════════════════════════════════════════════ */
+
+const {
+  src,
+  type = 'audio',
+  title = '',
+  artist = '',
+  poster = '',
+  variant = 'inline'
+} = Astro.props;
+
+const playerId = `player-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<div class={`player player--${variant} player--${type}`} id={playerId}>
+  {/* Media Element */}
+  {type === 'video' ? (
+    <video
+      class="player__video"
+      src={src}
+      poster={poster}
+      preload="metadata"
+      playsinline
+    >
+      <track kind="captions" />
+    </video>
+  ) : (
+    <audio
+      class="player__audio"
+      src={src}
+      preload="metadata"
+    ></audio>
+  )}
+
+  {/* Custom Controls */}
+  <div class="player__controls">
+    {/* Play/Pause */}
+    <button class="player__btn player__btn--play" aria-label="Play" data-cursor="hover">
+      <svg class="player__icon player__icon--play" viewBox="0 0 24 24" fill="currentColor">
+        <polygon points="5,3 19,12 5,21" />
+      </svg>
+      <svg class="player__icon player__icon--pause" viewBox="0 0 24 24" fill="currentColor" style="display:none">
+        <rect x="6" y="4" width="4" height="16" />
+        <rect x="14" y="4" width="4" height="16" />
+      </svg>
+    </button>
+
+    {/* Progress Bar */}
+    <div class="player__progress" data-cursor="hover">
+      <div class="player__progress-track">
+        <div class="player__progress-fill"></div>
+      </div>
+      <div class="player__progress-thumb"></div>
+    </div>
+
+    {/* Time Display */}
+    <div class="player__time">
+      <span class="player__time-current">0:00</span>
+      <span class="player__time-sep">/</span>
+      <span class="player__time-duration">0:00</span>
+    </div>
+
+    {/* Volume (audio only) */}
+    {type === 'audio' && (
+      <div class="player__volume">
+        <button class="player__btn player__btn--mute" aria-label="Mute" data-cursor="hover">
+          <svg class="player__icon player__icon--volume" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+          </svg>
+        </button>
+        <div class="player__volume-slider">
+          <div class="player__volume-fill"></div>
+        </div>
+      </div>
+    )}
+  </div>
+
+  {/* Track Info (audio only) */}
+  {type === 'audio' && title && (
+    <div class="player__info">
+      <span class="player__info-title">{title}</span>
+      {artist && <span class="player__info-artist">{artist}</span>}
+    </div>
+  )}
+</div>
+
+<style>
+  .player {
+    position: relative;
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+  }
+
+  /* ─── INLINE VARIANT ─── */
+  .player--inline {
+    padding: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  /* ─── FULLSCREEN VARIANT (video) ─── */
+  .player--fullscreen {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .player--fullscreen .player__video {
+    flex: 1;
+    object-fit: cover;
+  }
+
+  /* ─── MEDIA ELEMENTS ─── */
+  .player__video {
+    width: 100%;
+    display: block;
+  }
+
+  .player__audio {
+    display: none; /* Hidden — we use custom controls */
+  }
+
+  /* ─── CONTROLS ─── */
+  .player__controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-3) 0;
+  }
+
+  /* ─── BUTTONS ─── */
+  .player__btn {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-primary);
+    transition: opacity var(--duration-fast) var(--ease-interactive);
+  }
+
+  .player__btn:hover {
+    opacity: 0.7;
+  }
+
+  .player__icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* ─── PROGRESS BAR ─── */
+  .player__progress {
+    flex: 1;
+    position: relative;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .player__progress-track {
+    width: 100%;
+    height: 2px;
+    background: var(--color-border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .player__progress-fill {
+    height: 100%;
+    background: var(--color-text-primary);
+    width: 0%;
+    transition: width 100ms linear;
+  }
+
+  .player__progress-thumb {
+    position: absolute;
+    left: 0%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 10px;
+    height: 10px;
+    background: var(--color-text-primary);
+    border-radius: var(--radius-round);
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-interactive);
+  }
+
+  .player__progress:hover .player__progress-thumb {
+    opacity: 1;
+  }
+
+  /* ─── TIME DISPLAY ─── */
+  .player__time {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    letter-spacing: var(--tracking-wide);
+    font-variant-numeric: tabular-nums;
+    min-width: 80px;
+    text-align: center;
+  }
+
+  .player__time-sep {
+    margin: 0 var(--space-1);
+    opacity: 0.5;
+  }
+
+  /* ─── VOLUME ─── */
+  .player__volume {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .player__volume-slider {
+    width: 60px;
+    height: 2px;
+    background: var(--color-border);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .player__volume-fill {
+    height: 100%;
+    background: var(--color-text-primary);
+    width: 80%;
+  }
+
+  /* ─── TRACK INFO ─── */
+  .player__info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .player__info-title {
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    color: var(--color-text-primary);
+    letter-spacing: var(--tracking-normal);
+  }
+
+  .player__info-artist {
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    letter-spacing: var(--tracking-wide);
+  }
+
+  /* ─── FULLSCREEN CONTROLS POSITIONING ─── */
+  .player--fullscreen .player__controls {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: var(--space-5) var(--gutter);
+    background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 100%);
+  }
+
+  .player--fullscreen .player__info {
+    position: absolute;
+    bottom: var(--space-10);
+    left: var(--gutter);
+    color: white;
+  }
+
+  .player--fullscreen .player__info-title {
+    color: white;
+  }
+
+  .player--fullscreen .player__info-artist {
+    color: rgba(255,255,255,0.6);
+  }
+</style>
+
+<script>
+  /**
+   * Media Player Controller
+   * ─────────────────────────────────────────────────────────
+   * Custom controls for audio/video playback.
+   * Handles play/pause, seeking, volume, and time display.
+   */
+  document.querySelectorAll('.player').forEach((player) => {
+    const isAudio = player.classList.contains('player--audio');
+    const media = player.querySelector(isAudio ? 'audio' : 'video');
+    if (!media) return;
+
+    const playBtn = player.querySelector('.player__btn--play');
+    const playIcon = player.querySelector('.player__icon--play');
+    const pauseIcon = player.querySelector('.player__icon--pause');
+    const progress = player.querySelector('.player__progress');
+    const progressFill = player.querySelector('.player__progress-fill');
+    const progressThumb = player.querySelector('.player__progress-thumb');
+    const timeCurrent = player.querySelector('.player__time-current');
+    const timeDuration = player.querySelector('.player__time-duration');
+    const muteBtn = player.querySelector('.player__btn--mute');
+    const volumeSlider = player.querySelector('.player__volume-slider');
+    const volumeFill = player.querySelector('.player__volume-fill');
+
+    if (!playBtn || !progress) return;
+
+    let isPlaying = false;
+
+    // Format time (seconds → mm:ss)
+    function formatTime(seconds) {
+      if (isNaN(seconds)) return '0:00';
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // Play/Pause toggle
+    playBtn.addEventListener('click', () => {
+      if (isPlaying) {
+        media.pause();
+        isPlaying = false;
+        playIcon.style.display = '';
+        pauseIcon.style.display = 'none';
+        playBtn.setAttribute('aria-label', 'Play');
+      } else {
+        media.play();
+        isPlaying = true;
+        playIcon.style.display = 'none';
+        pauseIcon.style.display = '';
+        playBtn.setAttribute('aria-label', 'Pause');
+      }
+    });
+
+    // Update progress
+    media.addEventListener('timeupdate', () => {
+      const percent = (media.currentTime / media.duration) * 100;
+      progressFill.style.width = `${percent}%`;
+      progressThumb.style.left = `${percent}%`;
+      timeCurrent.textContent = formatTime(media.currentTime);
+    });
+
+    // Set duration
+    media.addEventListener('loadedmetadata', () => {
+      timeDuration.textContent = formatTime(media.duration);
+    });
+
+    // Seek
+    progress.addEventListener('click', (e) => {
+      const rect = progress.getBoundingClientRect();
+      const percent = (e.clientX - rect.left) / rect.width;
+      media.currentTime = percent * media.duration;
+    });
+
+    // Volume control (audio only)
+    if (muteBtn && volumeSlider) {
+      muteBtn.addEventListener('click', () => {
+        media.muted = !media.muted;
+        volumeFill.style.width = media.muted ? '0%' : `${media.volume * 100}%`;
+      });
+
+      volumeSlider.addEventListener('click', (e) => {
+        const rect = volumeSlider.getBoundingClientRect();
+        const percent = (e.clientX - rect.left) / rect.width;
+        media.volume = Math.max(0, Math.min(1, percent));
+        volumeFill.style.width = `${media.volume * 100}%`;
+        media.muted = false;
+      });
+    }
+
+    // Reset on end
+    media.addEventListener('ended', () => {
+      isPlaying = false;
+      playIcon.style.display = '';
+      pauseIcon.style.display = 'none';
+      playBtn.setAttribute('aria-label', 'Play');
+    });
+  });
+</script>

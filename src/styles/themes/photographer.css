@@ -1,0 +1,226 @@
+/* ═══════════════════════════════════════════════════════════
+   THEME: PHOTOGRAPHER (The Visual Archivist)
+   ─────────────────────────────────────────────────────────
+   Cinematic, horizontal sequencing, deep blacks.
+   Near-black backgrounds, clean modern typography,
+   slow cinematic motion.
+   
+   Personality: Contemplative, narrative, timeless, archival.
+   ═══════════════════════════════════════════════════════════ */
+
+:root[data-theme="photographer"] {
+  /* ─── COLOR: CINEMATIC BLACK PALETTE ─── */
+  --color-bg-primary:    #080808;      /* Near-black */
+  --color-bg-secondary:  #0F0F0F;     /* Slightly lighter */
+  --color-bg-elevated:   #161616;     /* Elevated surface */
+  --color-text-primary:  #F5F5F5;     /* Warm white */
+  --color-text-secondary: #A0A0A0;    /* Medium gray */
+  --color-text-muted:    #606060;     /* Dark gray */
+  --color-border:        #1A1A1A;     /* Subtle border */
+  
+  /* Accent: Warm amber for film-like feel */
+  --color-accent:        #D4A574;
+
+  /* ─── TYPOGRAPHY: CLEAN, MODERN SANS ─── */
+  --font-display: 'Inter', -apple-system, sans-serif;
+  --font-body:    'Inter', -apple-system, sans-serif;
+  --font-mono:    'JetBrains Mono', 'SF Mono', monospace;
+
+  /* Neutral, clean tracking */
+  --tracking-tighter: -0.03em;
+  --tracking-tight:   -0.01em;
+  --tracking-normal:  0;
+  --tracking-wide:    0.05em;
+  --tracking-wider:   0.08em;
+  --tracking-widest:  0.12em;
+
+  /* ─── MOTION: SLOW, CINEMATIC ─── */
+  /* Primary easing: Smooth, graceful */
+  --ease-primary:   var(--ease-elegant);
+  --ease-secondary: var(--ease-gentle);
+  --ease-interactive: var(--ease-snappy);
+  --ease-reveal:    var(--ease-dramatic);
+
+  /* Slow, deliberate cinematic timing */
+  --duration-instant:   150ms;
+  --duration-fast:      300ms;
+  --duration-normal:    600ms;
+  --duration-slow:      1000ms;
+  --duration-dramatic:  1600ms;
+  --duration-epic:      2400ms;
+  --duration-glacial:   3600ms;
+
+  /* ─── THEME-SPECIFIC CUSTOM PROPERTIES ─── */
+  /* Film grain overlay */
+  --grain-opacity: 0.03;
+  
+  /* Cinematic letterbox */
+  --letterbox-height: 0;
+  
+  /* Subtle vignette */
+  --vignette: radial-gradient(
+    ellipse at center,
+    transparent 0%,
+    transparent 60%,
+    rgba(0, 0, 0, 0.3) 100%
+  );
+}
+
+/* ─── THEME-SPECIFIC COMPONENT STYLES ─── */
+
+/* Hero title: Clean, not all caps, light weight */
+[data-theme="photographer"] .hero-type__title,
+[data-theme="photographer"] .hero-media__title {
+  text-transform: none;
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-tight);
+}
+
+/* Accent word in amber */
+[data-theme="photographer"] .hero-type__accent {
+  color: var(--color-accent);
+  font-style: italic;
+  font-weight: var(--weight-light);
+}
+
+/* Subtitle with wide tracking */
+[data-theme="photographer"] .hero-type__subtitle,
+[data-theme="photographer"] .hero-media__subtitle {
+  letter-spacing: var(--tracking-widest);
+  color: var(--color-text-muted);
+}
+
+/* Navigation: Minimal, clean */
+[data-theme="photographer"] .nav__link-text {
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wider);
+  font-weight: var(--weight-regular);
+  font-size: var(--text-xs);
+}
+
+[data-theme="photographer"] .nav__link-indicator {
+  background: var(--color-accent);
+}
+
+/* Gallery: Horizontal scroll emphasis */
+[data-theme="photographer"] .gallery-scroll__image-wrapper {
+  border: 1px solid var(--color-border);
+}
+
+[data-theme="photographer"] .gallery-scroll__caption-index {
+  color: var(--color-accent);
+}
+
+[data-theme="photographer"] .gallery-scroll__progress-fill {
+  background: var(--color-accent);
+}
+
+/* Masonry with subtle border */
+[data-theme="photographer"] .gallery-masonry__image-wrapper {
+  border: 1px solid var(--color-border);
+}
+
+[data-theme="photographer"] .gallery-masonry__caption {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+}
+
+/* Buttons: Subtle, amber accent on hover */
+[data-theme="photographer"] .hero-media__cta,
+[data-theme="photographer"] .hero-split__cta {
+  border-color: var(--color-text-primary);
+  background: transparent;
+  color: var(--color-text-primary);
+  font-weight: var(--weight-regular);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wider);
+}
+
+[data-theme="photographer"] .hero-media__cta:hover,
+[data-theme="photographer"] .hero-split__cta:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* Content: Elegant, minimal */
+[data-theme="photographer"] .content-editorial__title {
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-tight);
+}
+
+[data-theme="photographer"] .content-editorial__quote {
+  border-left-color: var(--color-accent);
+}
+
+[data-theme="photographer"] .content-editorial__quote p {
+  font-weight: var(--weight-light);
+  font-style: italic;
+}
+
+/* Contact: Clean, minimal */
+[data-theme="photographer"] .contact__heading {
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-tight);
+}
+
+[data-theme="photographer"] .contact__email {
+  font-weight: var(--weight-light);
+}
+
+[data-theme="photographer"] .contact__email:hover {
+  color: var(--color-accent);
+}
+
+/* Footer: Minimal */
+[data-theme="photographer"] .footer__brand-name {
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-tight);
+}
+
+[data-theme="photographer"] .footer__social-link {
+  font-weight: var(--weight-regular);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wider);
+  font-size: var(--text-xs);
+}
+
+[data-theme="photographer"] .footer__social-link:hover {
+  color: var(--color-accent);
+}
+
+[data-theme="photographer"] .footer__social-link::after {
+  background: var(--color-accent);
+}
+
+/* Selection color */
+[data-theme="photographer"] ::selection {
+  background: var(--color-accent);
+  color: var(--color-bg-primary);
+}
+
+/* ─── FILM GRAIN OVERLAY ─── */
+/* Subtle noise texture for cinematic feel */
+[data-theme="photographer"] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* ─── CUSTOM SCROLLBAR ─── */
+[data-theme="photographer"] ::-webkit-scrollbar {
+  width: 6px;
+}
+
+[data-theme="photographer"] ::-webkit-scrollbar-track {
+  background: var(--color-bg-primary);
+}
+
+[data-theme="photographer"] ::-webkit-scrollbar-thumb {
+  background: var(--color-accent);
+  border-radius: 3px;
+}

@@ -1,0 +1,213 @@
+---
+/* ═══════════════════════════════════════════════════════════
+   PAGE TRANSITION
+   ─────────────────────────────────────────────────────────
+   A cinematic overlay that wipes across the viewport during
+   page navigation. Uses CSS clip-path for GPU-accelerated
+   animation. Falls back gracefully for same-page navigation.
+   
+   Works with Astro's View Transitions API when available,
+   but also functions as a standalone overlay for link clicks.
+   ═══════════════════════════════════════════════════════════ */
+---
+
+<div class="page-transition" id="page-transition" aria-hidden="true">
+  <div class="page-transition__panel page-transition__panel--1"></div>
+  <div class="page-transition__panel page-transition__panel--2"></div>
+  <div class="page-transition__panel page-transition__panel--3"></div>
+</div>
+
+<style>
+  .page-transition {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+    pointer-events: none;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ─── PANELS: Three vertical strips that animate sequentially ─── */
+  .page-transition__panel {
+    flex: 1;
+    background: var(--color-bg-primary);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    will-change: transform;
+  }
+
+  /* Stagger the panels for a cascading effect */
+  .page-transition__panel--1 {
+    transition: transform var(--duration-dramatic) var(--ease-dramatic);
+    transition-delay: 0ms;
+  }
+
+  .page-transition__panel--2 {
+    transition: transform var(--duration-dramatic) var(--ease-dramatic);
+    transition-delay: 80ms;
+  }
+
+  .page-transition__panel--3 {
+    transition: transform var(--duration-dramatic) var(--ease-dramatic);
+    transition-delay: 160ms;
+  }
+
+  /* ─── ACTIVE STATE: Panels cover the screen ─── */
+  .page-transition--active .page-transition__panel {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+
+  /* ─── EXIT STATE: Panels retract from top ─── */
+  .page-transition--exit .page-transition__panel {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+
+  /* ─── ALTERNATIVE: Single panel wipe (for simpler transitions) ─── */
+  .page-transition--single .page-transition__panel--2,
+  .page-transition--single .page-transition__panel--3 {
+    display: none;
+  }
+
+  .page-transition--single .page-transition__panel--1 {
+    transition-delay: 0ms;
+  }
+
+  /* ─── DIRECTIONAL VARIANTS ─── */
+  /* Left-to-right wipe */
+  .page-transition--ltr .page-transition__panel {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .page-transition--ltr.page-transition--active .page-transition__panel {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .page-transition--ltr.page-transition--exit .page-transition__panel {
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+
+  /* Radial reveal */
+  .page-transition--radial .page-transition__panel {
+    display: none;
+  }
+
+  .page-transition--radial::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-bg-primary);
+    clip-path: circle(0% at 50% 50%);
+    transition: clip-path var(--duration-epic) var(--ease-dramatic);
+  }
+
+  .page-transition--radial.page-transition--active::after {
+    clip-path: circle(150% at 50% 50%);
+  }
+
+  .page-transition--radial.page-transition--exit::after {
+    clip-path: circle(0% at 50% 50%);
+  }
+</style>
+
+<script>
+  /**
+   * Page Transition Controller
+   * ─────────────────────────────────────────────────────────
+   * Intercepts internal link clicks and triggers the overlay
+   * animation before navigation. Uses Astro's View Transitions
+   * when available, falls back to manual animation + location change.
+   */
+  (function initPageTransition() {
+    const transition = document.getElementById('page-transition');
+    if (!transition) return;
+
+    // Duration must match the longest CSS transition + delay
+    const TRANSITION_DURATION = 1200; // ms
+    const EXIT_DURATION = 800; // ms
+
+    /**
+     * Trigger the transition overlay, navigate, then reveal
+     */
+    async function navigateWithTransition(url) {
+      // Prevent double-clicks
+      if (transition.classList.contains('page-transition--active')) return;
+
+      // Phase 1: Cover the screen
+      transition.classList.add('page-transition--active');
+
+      // Wait for the cover animation to complete
+      await new Promise(resolve => setTimeout(resolve, TRANSITION_DURATION));
+
+      // Phase 2: Navigate
+      window.location.href = url;
+
+      // Note: On the new page, the exit animation is triggered
+      // by checking sessionStorage in the init function below
+    }
+
+    /**
+     * Reveal the page after navigation
+     */
+    function revealPage() {
+      transition.classList.remove('page-transition--active');
+      transition.classList.add('page-transition--exit');
+
+      // Clean up exit class after animation
+      setTimeout(() => {
+        transition.classList.remove('page-transition--exit');
+      }, EXIT_DURATION);
+    }
+
+    // Check if we arrived via a transition
+    if (sessionStorage.getItem('page-transition-pending')) {
+      sessionStorage.removeItem('page-transition-pending');
+      // Reveal on load
+      transition.classList.add('page-transition--active');
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          revealPage();
+        });
+      });
+    }
+
+    // Intercept internal link clicks
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('a[href]');
+      if (!link) return;
+
+      const href = link.getAttribute('href');
+
+      // Only intercept internal, same-origin links
+      if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
+
+      try {
+        const url = new URL(href, window.location.origin);
+        if (url.origin !== window.location.origin) return;
+
+        // Skip if it's the same page
+        if (url.pathname === window.location.pathname) return;
+
+        // Skip if link has data-no-transition attribute
+        if (link.hasAttribute('data-no-transition')) return;
+
+        e.preventDefault();
+
+        // Mark that a transition is pending
+        sessionStorage.setItem('page-transition-pending', 'true');
+
+        // Trigger the transition
+        navigateWithTransition(url.href);
+      } catch (err) {
+        // Invalid URL, let browser handle it normally
+      }
+    });
+
+    // Expose for manual triggering (e.g., form submissions)
+    window.triggerPageTransition = navigateWithTransition;
+  })();
+</script>

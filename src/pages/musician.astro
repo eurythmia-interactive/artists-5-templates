@@ -1,0 +1,149 @@
+---
+/* ═══════════════════════════════════════════════════════════
+   PAGE: THE SONIC ARCHITECT (Musician/Producer)
+   ─────────────────────────────────────────────────────────
+   Dark, rhythmic, audio-focused.
+   
+   Composition:
+   1. HeroMedia — Fullscreen dark video/image with overlay
+   2. UtilityPlayer — Featured track inline
+   3. GalleryScroll — Horizontal track/project gallery
+   4. ContentManifesto — Artist statement
+   5. ContentAlternate — Process/creative approach
+   6. UtilityContact — Booking info
+   7. UtilityFooter — Social links
+   ═══════════════════════════════════════════════════════════ */
+
+import ArtistTemplateLayout from '@layouts/ArtistTemplateLayout.astro';
+import '@styles/themes/musician.css';
+
+import HeroMedia from '@modules/HeroMedia.astro';
+import UtilityPlayer from '@modules/UtilityPlayer.astro';
+import GalleryScroll from '@modules/GalleryScroll.astro';
+import ContentManifesto from '@modules/ContentManifesto.astro';
+import ContentAlternate from '@modules/ContentAlternate.astro';
+import UtilityContact from '@modules/UtilityContact.astro';
+import UtilityFooter from '@modules/UtilityFooter.astro';
+
+// Track listing for horizontal scroll
+const tracks = [
+  { src: 'https://picsum.photos/seed/sonic1/800/530', alt: 'Midnight Protocol', caption: 'Midnight Protocol — LP, 2025' },
+  { src: 'https://picsum.photos/seed/sonic2/800/530', alt: 'Void Frequency', caption: 'Void Frequency — Single, 2025' },
+  { src: 'https://picsum.photos/seed/sonic3/800/530', alt: 'Carbon Rhythm', caption: 'Carbon Rhythm — EP, 2024' },
+  { src: 'https://picsum.photos/seed/sonic4/800/530', alt: 'Neon Decay', caption: 'Neon Decay — Collaboration, 2024' },
+  { src: 'https://picsum.photos/seed/sonic5/800/530', alt: 'Subterranean', caption: 'Subterranean — LP, 2023' },
+  { src: 'https://picsum.photos/seed/sonic6/800/530', alt: 'Pulse Architecture', caption: 'Pulse Architecture — Remix, 2023' },
+];
+
+// Creative process steps
+const process = [
+  {
+    imageSrc: 'https://picsum.photos/seed/process1/800/600',
+    imageAlt: 'Sound design session',
+    title: 'Sound Design',
+    text: 'Every track begins with texture. I build worlds from field recordings, analog synthesis, and digital artifacts — layering sound until it becomes architecture.',
+    reversed: false,
+  },
+  {
+    imageSrc: 'https://picsum.photos/seed/process2/800/600',
+    imageAlt: 'Rhythm construction',
+    title: 'Rhythm Construction',
+    text: 'Percussion is the skeleton. I program beats with mathematical precision, then humanize them with controlled randomness — machine meets muscle.',
+    reversed: true,
+  },
+  {
+    imageSrc: 'https://picsum.photos/seed/process3/800/600',
+    imageAlt: 'Mix and master',
+    title: 'Mix & Master',
+    text: 'The final pass is surgical. Every frequency has its place. I mix for club systems and headphones simultaneously — depth without compromise.',
+    reversed: false,
+  },
+];
+---
+
+<ArtistTemplateLayout
+  theme="musician"
+  title="Kael Void — The Sonic Architect"
+  description="Electronic music producer and sound designer. Dark, rhythmic, audio-focused."
+  ogImage="https://picsum.photos/seed/sonic-og/1200/630"
+  navLinks={[
+    { label: 'Music', href: '#music' },
+    { label: 'Process', href: '#process' },
+    { label: 'Contact', href: '#contact' },
+  ]}
+  navVariant="overlay"
+>
+  <!-- ═══ HERO: Fullscreen dark visual ═══ -->
+  <HeroMedia
+    mediaSrc="https://picsum.photos/seed/sonic-hero/1920/1080"
+    mediaType="image"
+    title="KAEL VOID"
+    subtitle="Electronic Producer / Sound Designer"
+    ctaText="Listen"
+    ctaHref="#music"
+    overlay={true}
+    variant="bottom-left"
+  />
+
+  <!-- ═══ FEATURED TRACK ═══ -->
+  <section id="music" style="padding: var(--space-10) var(--gutter); max-width: var(--content-narrow); margin: 0 auto;">
+    <p
+      data-animate="slide-up"
+      style="font-size: var(--text-xs); font-weight: var(--weight-medium); letter-spacing: var(--tracking-widest); text-transform: uppercase; color: var(--color-accent); margin-bottom: var(--space-5);"
+    >
+      Featured Track
+    </p>
+    <div data-animate="fade-in" data-delay="200">
+      <UtilityPlayer
+        src="/audio/midnight-protocol.mp3"
+        type="audio"
+        title="Midnight Protocol"
+        artist="Kael Void"
+        variant="inline"
+      />
+    </div>
+  </section>
+
+  <!-- ═══ SELECTED WORKS: Horizontal scroll ═══ -->
+  <section data-animate="fade-in">
+    <GalleryScroll
+      items={tracks}
+      itemWidth="55vw"
+      showCounter={true}
+      title="Selected Works"
+    />
+  </section>
+
+  <!-- ═══ MANIFESTO ═══ -->
+  <ContentManifesto
+    text="Sound is architecture. Every frequency is a wall, every rhythm a doorway. I build spaces you can't see but can feel in your chest."
+    size="xlarge"
+    align="center"
+  />
+
+  <!-- ═══ PROCESS ═══ -->
+  <section id="process">
+    <ContentAlternate items={process} />
+  </section>
+
+  <!-- ═══ CONTACT ═══ -->
+  <UtilityContact
+    email="booking@kaelvoid.com"
+    location="Berlin, DE"
+    showForm={false}
+    heading="Book a Session"
+  />
+
+  <!-- ═══ FOOTER ═══ -->
+  <UtilityFooter
+    artistName="Kael Void"
+    socialLinks={[
+      { label: 'Spotify', href: '#' },
+      { label: 'SoundCloud', href: '#' },
+      { label: 'Bandcamp', href: '#' },
+      { label: 'Instagram', href: '#' },
+    ]}
+    showBackToTop={true}
+    variant="minimal"
+  />
+</ArtistTemplateLayout>

@@ -1,0 +1,11 @@
+/* ═══════════════════════════════════════════════════════════
+   TOKENS BARREL FILE
+   ─────────────────────────────────────────────────────────
+   Single import point for all design tokens.
+   Import order matters: base → typography → motion
+   (each layer builds on the previous)
+   ═══════════════════════════════════════════════════════════ */
+
+@import './base.css';
+@import './typography.css';
+@import './motion.css';

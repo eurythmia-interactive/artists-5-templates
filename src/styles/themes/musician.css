@@ -1,0 +1,141 @@
+/* ═══════════════════════════════════════════════════════════
+   THEME: MUSICIAN (The Sonic Architect)
+   ─────────────────────────────────────────────────────────
+   Dark, rhythmic, audio-focused. Deep obsidian backgrounds,
+   tight brutalist typography, snappy pulse-like motion.
+   
+   Personality: Underground, raw, energetic, nocturnal.
+   ═══════════════════════════════════════════════════════════ */
+
+:root[data-theme="musician"] {
+  /* ─── COLOR: DEEP OBSIDIAN PALETTE ─── */
+  --color-bg-primary:    var(--black-void);
+  --color-bg-secondary:  var(--black-obsidian);
+  --color-bg-elevated:   var(--black-carbon);
+  --color-text-primary:  var(--white-alabaster);
+  --color-text-secondary: var(--gray-warm-1);
+  --color-text-muted:    var(--gray-warm-3);
+  --color-border:        var(--black-iron);
+  
+  /* Accent: Electric cyan for audio waveform vibes */
+  --color-accent:        #00FFFF;
+
+  /* ─── TYPOGRAPHY: BRUTALIST SANS-SERIF ─── */
+  --font-display: 'Space Grotesk', 'Inter', -apple-system, sans-serif;
+  --font-body:    'Inter', -apple-system, sans-serif;
+  --font-mono:    'JetBrains Mono', 'SF Mono', monospace;
+
+  /* Tighter tracking for that compressed, intense feel */
+  --tracking-tighter: -0.06em;
+  --tracking-tight:   -0.03em;
+
+  /* ─── MOTION: RHYTHMIC, SNAPPY, PULSE-LIKE ─── */
+  /* Primary easing: Quick attack, decisive stop */
+  --ease-primary:   var(--ease-snappy);
+  --ease-secondary: var(--ease-gentle);
+  --ease-interactive: var(--ease-bounce);
+  --ease-reveal:    var(--ease-dramatic);
+
+  /* Faster durations for that energetic, staccato feel */
+  --duration-instant:   80ms;
+  --duration-fast:      150ms;
+  --duration-normal:    300ms;
+  --duration-slow:      500ms;
+  --duration-dramatic:  800ms;
+  --duration-epic:      1200ms;
+
+  /* ─── THEME-SPECIFIC CUSTOM PROPERTIES ─── */
+  /* Audio waveform animation */
+  --waveform-height: 60px;
+  --waveform-color: var(--color-accent);
+  
+  /* Glow effect for interactive elements */
+  --glow-intensity: 0 0 20px rgba(0, 255, 255, 0.3);
+  --glow-color: var(--color-accent);
+
+  /* Grid pattern for backgrounds */
+  --grid-pattern: linear-gradient(
+    var(--color-border) 1px,
+    transparent 1px
+  ),
+  linear-gradient(
+    90deg,
+    var(--color-border) 1px,
+    transparent 1px
+  );
+  --grid-size: 40px 40px;
+}
+
+/* ─── THEME-SPECIFIC COMPONENT STYLES ─── */
+
+/* Hero title: Tighter, more compressed */
+[data-theme="musician"] .hero-type__title,
+[data-theme="musician"] .hero-media__title {
+  text-transform: uppercase;
+  letter-spacing: -0.06em;
+}
+
+/* Accent color for links and interactive elements */
+[data-theme="musician"] a:hover,
+[data-theme="musician"] button:hover {
+  color: var(--color-accent);
+}
+
+/* CTA buttons with glow effect */
+[data-theme="musician"] .hero-media__cta,
+[data-theme="musician"] .hero-split__cta {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+[data-theme="musician"] .hero-media__cta:hover,
+[data-theme="musician"] .hero-split__cta:hover {
+  background: var(--color-accent);
+  color: var(--black-void);
+  box-shadow: var(--glow-intensity);
+}
+
+/* Navigation links with accent underline */
+[data-theme="musician"] .nav__link-indicator {
+  background: var(--color-accent);
+}
+
+/* Gallery captions in accent color */
+[data-theme="musician"] .gallery-masonry__caption,
+[data-theme="musician"] .gallery-scroll__caption-text {
+  color: var(--color-accent);
+}
+
+/* Player progress bar in accent */
+[data-theme="musician"] .player__progress-fill,
+[data-theme="musician"] .player__progress-thumb {
+  background: var(--color-accent);
+}
+
+/* Selection color */
+[data-theme="musician"] ::selection {
+  background: var(--color-accent);
+  color: var(--black-void);
+}
+
+/* ─── BACKGROUND TEXTURE ─── */
+/* Subtle grid pattern on body */
+[data-theme="musician"] body {
+  background-image: var(--grid-pattern);
+  background-size: var(--grid-size);
+  background-attachment: fixed;
+}
+
+/* ─── CUSTOM SCROLLBAR ─── */
+[data-theme="musician"] ::-webkit-scrollbar {
+  width: 8px;
+}
+
+[data-theme="musician"] ::-webkit-scrollbar-track {
+  background: var(--black-void);
+}
+
+[data-theme="musician"] ::-webkit-scrollbar-thumb {
+  background: var(--color-accent);
+  border-radius: 0;
+}

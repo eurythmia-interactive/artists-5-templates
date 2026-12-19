@@ -1,0 +1,288 @@
+---
+/* ═══════════════════════════════════════════════════════════
+   HERO: FULLSCREEN MEDIA
+   ─────────────────────────────────────────────────────────
+   Full-bleed hero with video or image background.
+   Content overlays with dramatic reveal animation.
+   
+   Props:
+   - mediaSrc: string (image or video URL)
+   - mediaType: 'image' | 'video' (default: 'image')
+   - title: string
+   - subtitle: string (optional)
+   - ctaText: string (optional)
+   - ctaHref: string (optional)
+   - overlay: boolean (darken media for text legibility)
+   - variant: 'center' | 'bottom-left' | 'bottom-right'
+   ═══════════════════════════════════════════════════════════ */
+
+const {
+  mediaSrc,
+  mediaType = 'image',
+  title,
+  subtitle = '',
+  ctaText = '',
+  ctaHref = '#',
+  overlay = true,
+  variant = 'center'
+} = Astro.props;
+---
+
+<section class={`hero-media hero-media--${variant}`} data-animate="fade-in">
+  <!-- Media Background -->
+  <div class="hero-media__background">
+    {mediaType === 'video' ? (
+      <video
+        class="hero-media__video"
+        src={mediaSrc}
+        autoplay
+        muted
+        loop
+        playsinline
+        aria-hidden="true"
+      />
+    ) : (
+      <img
+        class="hero-media__image"
+        src={mediaSrc}
+        alt=""
+        loading="eager"
+        decoding="async"
+      />
+    )}
+    
+    <!-- Optional overlay for text legibility -->
+    {overlay && <div class="hero-media__overlay" aria-hidden="true"></div>}
+  </div>
+
+  <!-- Content -->
+  <div class="hero-media__content">
+    <div class="hero-media__text">
+      {subtitle && (
+        <p class="hero-media__subtitle" data-animate="slide-up" data-delay="200">
+          {subtitle}
+        </p>
+      )}
+      
+      <h1 class="hero-media__title" data-animate="slide-up" data-delay="400">
+        {title}
+      </h1>
+      
+      {ctaText && (
+        <a href={ctaHref} class="hero-media__cta" data-animate="slide-up" data-delay="600" data-cursor="text">
+          <span class="hero-media__cta-text">{ctaText}</span>
+          <span class="hero-media__cta-arrow" aria-hidden="true">→</span>
+        </a>
+      )}
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="hero-media__scroll" data-animate="fade-in" data-delay="1000" aria-hidden="true">
+    <span class="hero-media__scroll-line"></span>
+  </div>
+</section>
+
+<style>
+  .hero-media {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    min-height: 600px;
+    max-height: 1200px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ─── BACKGROUND MEDIA ─── */
+  .hero-media__background {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-base);
+  }
+
+  .hero-media__image,
+  .hero-media__video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transform: scale(1.05); /* Prevent edge artifacts on zoom */
+    animation: heroZoom 20s var(--ease-gentle) infinite alternate;
+  }
+
+  @keyframes heroZoom {
+    from {
+      transform: scale(1.05);
+    }
+    to {
+      transform: scale(1.1);
+    }
+  }
+
+  /* Overlay gradient */
+  .hero-media__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.3) 0%,
+      rgba(0, 0, 0, 0.5) 50%,
+      rgba(0, 0, 0, 0.7) 100%
+    );
+  }
+
+  /* ─── CONTENT POSITIONING ─── */
+  .hero-media__content {
+    position: relative;
+    z-index: var(--z-raised);
+    width: 100%;
+    max-width: var(--content-max);
+    padding: 0 var(--gutter);
+  }
+
+  /* Center variant */
+  .hero-media--center .hero-media__content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .hero-media--center .hero-media__text {
+    max-width: 900px;
+  }
+
+  /* Bottom-left variant */
+  .hero-media--bottom-left .hero-media__content {
+    position: absolute;
+    bottom: var(--space-10);
+    left: 0;
+  }
+
+  .hero-media--bottom-left .hero-media__text {
+    max-width: 700px;
+    text-align: left;
+  }
+
+  /* Bottom-right variant */
+  .hero-media--bottom-right .hero-media__content {
+    position: absolute;
+    bottom: var(--space-10);
+    right: 0;
+  }
+
+  .hero-media--bottom-right .hero-media__text {
+    max-width: 700px;
+    text-align: right;
+  }
+
+  /* ─── TYPOGRAPHY ─── */
+  .hero-media__subtitle {
+    font-family: var(--font-body);
+    font-size: var(--text-fluid-sm);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-5);
+  }
+
+  .hero-media__title {
+    font-family: var(--font-display);
+    font-size: var(--text-fluid-hero);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tighter);
+    color: var(--color-text-primary);
+    margin-bottom: var(--space-7);
+  }
+
+  /* ─── CTA BUTTON ─── */
+  .hero-media__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-6);
+    border: 1px solid var(--color-text-primary);
+    background: transparent;
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    transition:
+      background var(--duration-fast) var(--ease-interactive),
+      color var(--duration-fast) var(--ease-interactive),
+      transform var(--duration-fast) var(--ease-interactive);
+  }
+
+  .hero-media__cta:hover {
+    background: var(--color-text-primary);
+    color: var(--color-bg-primary);
+    transform: translateY(-2px);
+  }
+
+  .hero-media__cta-arrow {
+    transition: transform var(--duration-fast) var(--ease-interactive);
+  }
+
+  .hero-media__cta:hover .hero-media__cta-arrow {
+    transform: translateX(4px);
+  }
+
+  /* ─── SCROLL INDICATOR ─── */
+  .hero-media__scroll {
+    position: absolute;
+    bottom: var(--space-7);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: var(--z-raised);
+  }
+
+  .hero-media__scroll-line {
+    display: block;
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      var(--color-text-primary) 50%,
+      transparent 100%
+    );
+    animation: scrollPulse 2s var(--ease-gentle) infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% {
+      opacity: 0.3;
+      transform: scaleY(0.6);
+    }
+    50% {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    .hero-media {
+      min-height: 500px;
+    }
+
+    .hero-media--bottom-left .hero-media__content,
+    .hero-media--bottom-right .hero-media__content {
+      bottom: var(--space-8);
+      left: var(--gutter-mobile);
+      right: var(--gutter-mobile);
+    }
+
+    .hero-media--bottom-left .hero-media__text,
+    .hero-media--bottom-right .hero-media__text {
+      text-align: left;
+    }
+  }
+</style>

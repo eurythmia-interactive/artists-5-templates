@@ -1,0 +1,369 @@
+---
+/* ═══════════════════════════════════════════════════════════
+   GALLERY: FULLSCREEN SLIDER
+   ─────────────────────────────────────────────────────────
+   One image at a time, filling the viewport. Keyboard-navigable.
+   Smooth crossfade transitions. Perfect for hero galleries.
+   
+   Props:
+   - items: Array<{src: string, alt: string, caption?: string}>
+   - autoplay: boolean (default: false)
+   - autoplayInterval: number (ms, default: 5000)
+   - showNav: boolean (default: true)
+   - showCounter: boolean (default: true)
+   ═══════════════════════════════════════════════════════════ */
+
+const {
+  items = [],
+  autoplay = false,
+  autoplayInterval = 5000,
+  showNav = true,
+  showCounter = true
+} = Astro.props;
+
+const sliderId = `slider-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<section class="gallery-slider" id={sliderId} data-autoplay={autoplay ? autoplayInterval : undefined}>
+  <!-- Slides -->
+  <div class="gallery-slider__viewport">
+    {items.map((item, i) => (
+      <div
+        class={`gallery-slider__slide ${i === 0 ? 'gallery-slider__slide--active' : ''}`}
+        data-slide-index={i}
+        aria-hidden={i !== 0 ? 'true' : undefined}
+      >
+        <img
+          class="gallery-slider__image"
+          src={item.src}
+          alt={item.alt}
+          loading={i === 0 ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+        {item.caption && (
+          <div class="gallery-slider__caption">
+            <span>{item.caption}</span>
+          </div>
+        )}
+      </div>
+    ))}
+  </div>
+
+  <!-- Navigation Controls -->
+  {showNav && items.length > 1 && (
+    <div class="gallery-slider__controls">
+      <button
+        class="gallery-slider__btn gallery-slider__btn--prev"
+        aria-label="Previous slide"
+        data-cursor="hover"
+      >
+        <span aria-hidden="true">←</span>
+      </button>
+      <button
+        class="gallery-slider__btn gallery-slider__btn--next"
+        aria-label="Next slide"
+        data-cursor="hover"
+      >
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  )}
+
+  {/* Counter */}
+  {showCounter && items.length > 1 && (
+    <div class="gallery-slider__counter" aria-live="polite">
+      <span class="gallery-slider__counter-current" id={`${sliderId}-counter`}>01</span>
+      <span class="gallery-slider__counter-sep">/</span>
+      <span class="gallery-slider__counter-total">{String(items.length).padStart(2, '0')}</span>
+    </div>
+  )}
+
+  {/* Dot indicators */}
+  {items.length > 1 && items.length <= 10 && (
+    <div class="gallery-slider__dots" role="tablist">
+      {items.map((_, i) => (
+        <button
+          class={`gallery-slider__dot ${i === 0 ? 'gallery-slider__dot--active' : ''}`}
+          role="tab"
+          aria-label={`Go to slide ${i + 1}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          data-slide={i}
+          data-cursor="hover"
+        ></button>
+      ))}
+    </div>
+  )}
+</section>
+
+<style>
+  .gallery-slider {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    min-height: 500px;
+    max-height: 1200px;
+    overflow: hidden;
+    background: var(--color-bg-primary);
+  }
+
+  /* ─── VIEWPORT ─── */
+  .gallery-slider__viewport {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ─── SLIDES ─── */
+  .gallery-slider__slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity var(--duration-dramatic) var(--ease-primary);
+    pointer-events: none;
+  }
+
+  .gallery-slider__slide--active {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: var(--z-base);
+  }
+
+  .gallery-slider__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  /* Ken Burns effect on active slide */
+  .gallery-slider__slide--active .gallery-slider__image {
+    animation: kenBurns 10s var(--ease-gentle) forwards;
+  }
+
+  @keyframes kenBurns {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.05);
+    }
+  }
+
+  /* ─── CAPTION ─── */
+  .gallery-slider__caption {
+    position: absolute;
+    bottom: var(--space-10);
+    left: var(--gutter);
+    z-index: var(--z-raised);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-wide);
+    mix-blend-mode: difference;
+  }
+
+  /* ─── CONTROLS ─── */
+  .gallery-slider__controls {
+    position: absolute;
+    bottom: var(--space-8);
+    right: var(--gutter);
+    z-index: var(--z-raised);
+    display: flex;
+    gap: var(--space-3);
+  }
+
+  .gallery-slider__btn {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-text-primary);
+    color: var(--color-text-primary);
+    font-size: var(--text-md);
+    transition:
+      background var(--duration-fast) var(--ease-interactive),
+      color var(--duration-fast) var(--ease-interactive),
+      transform var(--duration-fast) var(--ease-interactive);
+    mix-blend-mode: difference;
+  }
+
+  .gallery-slider__btn:hover {
+    background: var(--color-text-primary);
+    color: var(--color-bg-primary);
+    transform: scale(1.05);
+  }
+
+  /* ─── COUNTER ─── */
+  .gallery-slider__counter {
+    position: absolute;
+    bottom: var(--space-8);
+    left: var(--gutter);
+    z-index: var(--z-raised);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-primary);
+    letter-spacing: var(--tracking-wide);
+    font-variant-numeric: tabular-nums;
+    mix-blend-mode: difference;
+  }
+
+  .gallery-slider__counter-sep {
+    margin: 0 var(--space-2);
+    opacity: 0.5;
+  }
+
+  /* ─── DOTS ─── */
+  .gallery-slider__dots {
+    position: absolute;
+    bottom: var(--space-8);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: var(--z-raised);
+    display: flex;
+    gap: var(--space-3);
+  }
+
+  .gallery-slider__dot {
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--color-text-primary);
+    border-radius: var(--radius-round);
+    background: transparent;
+    transition:
+      background var(--duration-fast) var(--ease-interactive),
+      transform var(--duration-fast) var(--ease-interactive);
+    mix-blend-mode: difference;
+  }
+
+  .gallery-slider__dot--active {
+    background: var(--color-text-primary);
+    transform: scale(1.3);
+  }
+
+  .gallery-slider__dot:hover {
+    transform: scale(1.5);
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    .gallery-slider__controls {
+      right: var(--gutter-mobile);
+      bottom: var(--space-6);
+    }
+
+    .gallery-slider__counter {
+      left: var(--gutter-mobile);
+      bottom: var(--space-6);
+    }
+
+    .gallery-slider__caption {
+      left: var(--gutter-mobile);
+      bottom: var(--space-8);
+    }
+
+    .gallery-slider__btn {
+      width: 40px;
+      height: 40px;
+    }
+  }
+</style>
+
+<script>
+  /**
+   * Fullscreen Slider Controller
+   * ─────────────────────────────────────────────────────────
+   * Handles slide transitions, keyboard navigation, autoplay,
+   * and dot/arrow interactions.
+   */
+  document.querySelectorAll('.gallery-slider').forEach((slider) => {
+    const slides = slider.querySelectorAll('.gallery-slider__slide');
+    const dots = slider.querySelectorAll('.gallery-slider__dot');
+    const prevBtn = slider.querySelector('.gallery-slider__btn--prev');
+    const nextBtn = slider.querySelector('.gallery-slider__btn--next');
+    const counter = slider.querySelector('[id$="-counter"]');
+    const autoplayInterval = slider.dataset.autoplay;
+
+    if (slides.length === 0) return;
+
+    let currentIndex = 0;
+    let autoplayTimer = null;
+
+    function goToSlide(index) {
+      // Wrap around
+      if (index < 0) index = slides.length - 1;
+      if (index >= slides.length) index = 0;
+
+      // Update slides
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('gallery-slider__slide--active', i === index);
+        slide.setAttribute('aria-hidden', i !== index ? 'true' : 'false');
+      });
+
+      // Update dots
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('gallery-slider__dot--active', i === index);
+        dot.setAttribute('aria-selected', i === index ? 'true' : 'false');
+      });
+
+      // Update counter
+      if (counter) {
+        counter.textContent = String(index + 1).padStart(2, '0');
+      }
+
+      currentIndex = index;
+    }
+
+    function next() {
+      goToSlide(currentIndex + 1);
+    }
+
+    function prev() {
+      goToSlide(currentIndex - 1);
+    }
+
+    // Arrow buttons
+    prevBtn?.addEventListener('click', () => { prev(); resetAutoplay(); });
+    nextBtn?.addEventListener('click', () => { next(); resetAutoplay(); });
+
+    // Dot buttons
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        goToSlide(parseInt(dot.dataset.slide || '0'));
+        resetAutoplay();
+      });
+    });
+
+    // Keyboard navigation
+    slider.setAttribute('tabindex', '0');
+    slider.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { prev(); resetAutoplay(); }
+      if (e.key === 'ArrowRight') { next(); resetAutoplay(); }
+    });
+
+    // Autoplay
+    function startAutoplay() {
+      if (autoplayInterval) {
+        autoplayTimer = setInterval(next, parseInt(autoplayInterval));
+      }
+    }
+
+    function resetAutoplay() {
+      if (autoplayTimer) {
+        clearInterval(autoplayTimer);
+        startAutoplay();
+      }
+    }
+
+    // Pause autoplay on hover
+    slider.addEventListener('mouseenter', () => {
+      if (autoplayTimer) clearInterval(autoplayTimer);
+    });
+
+    slider.addEventListener('mouseleave', () => {
+      startAutoplay();
+    });
+
+    startAutoplay();
+  });
+</script>

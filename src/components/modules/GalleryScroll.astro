@@ -1,0 +1,266 @@
+---
+/* ═══════════════════════════════════════════════════════════
+   GALLERY: HORIZONTAL SCROLL
+   ─────────────────────────────────────────────────────────
+   Strict horizontal sequencing. Vertical scroll is hijacked
+   into horizontal movement within the viewport.
+   Perfect for photographers, cinematographers.
+   
+   Props:
+   - items: Array<{src: string, alt: string, caption?: string}>
+   - itemWidth: string (CSS width per item, e.g. '60vw', '500px')
+   - showCounter: boolean
+   - title: string (optional section heading)
+   ═══════════════════════════════════════════════════════════ */
+
+const {
+  items = [],
+  itemWidth = '60vw',
+  showCounter = true,
+  title = ''
+} = Astro.props;
+---
+
+<section class="gallery-scroll" id="gallery-scroll">
+  <!-- Sticky header with title + counter -->
+  <div class="gallery-scroll__header">
+    {title && <h2 class="gallery-scroll__title">{title}</h2>}
+    {showCounter && (
+      <div class="gallery-scroll__counter">
+        <span class="gallery-scroll__counter-current" id="scroll-counter">01</span>
+        <span class="gallery-scroll__counter-sep">/</span>
+        <span class="gallery-scroll__counter-total">{String(items.length).padStart(2, '0')}</span>
+      </div>
+    )}
+  </div>
+
+  <!-- Horizontal scroll container -->
+  <div class="gallery-scroll__track" id="scroll-track">
+    {items.map((item, i) => (
+      <figure
+        class="gallery-scroll__item"
+        style={`--item-width: ${itemWidth}; --item-index: ${i}`}
+        data-cursor="media"
+      >
+        <div class="gallery-scroll__image-wrapper">
+          <img
+            class="gallery-scroll__image"
+            src={item.src}
+            alt={item.alt}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        {item.caption && (
+          <figcaption class="gallery-scroll__caption">
+            <span class="gallery-scroll__caption-index">{String(i + 1).padStart(2, '0')}</span>
+            <span class="gallery-scroll__caption-text">{item.caption}</span>
+          </figcaption>
+        )}
+      </figure>
+    ))}
+  </div>
+
+  <!-- Progress bar -->
+  <div class="gallery-scroll__progress" aria-hidden="true">
+    <div class="gallery-scroll__progress-fill" id="scroll-progress"></div>
+  </div>
+</section>
+
+<style>
+  .gallery-scroll {
+    position: relative;
+    background: var(--color-bg-primary);
+  }
+
+  /* ─── HEADER (sticky) ─── */
+  .gallery-scroll__header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-raised);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-5) var(--gutter);
+    background: color-mix(in srgb, var(--color-bg-primary) 90%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .gallery-scroll__title {
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .gallery-scroll__counter {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    letter-spacing: var(--tracking-wide);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gallery-scroll__counter-sep {
+    margin: 0 var(--space-2);
+    color: var(--color-text-muted);
+  }
+
+  /* ─── HORIZONTAL TRACK ─── */
+  .gallery-scroll__track {
+    display: flex;
+    gap: var(--space-5);
+    padding: var(--space-7) var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    scroll-behavior: smooth;
+  }
+
+  .gallery-scroll__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* ─── ITEMS ─── */
+  .gallery-scroll__item {
+    flex: 0 0 var(--item-width);
+    scroll-snap-align: start;
+    position: relative;
+  }
+
+  .gallery-scroll__image-wrapper {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-bg-secondary);
+    aspect-ratio: 3 / 2;
+  }
+
+  .gallery-scroll__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--duration-slow) var(--ease-primary);
+  }
+
+  .gallery-scroll__item:hover .gallery-scroll__image {
+    transform: scale(1.02);
+  }
+
+  /* ─── CAPTION ─── */
+  .gallery-scroll__caption {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+  }
+
+  .gallery-scroll__caption-index {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .gallery-scroll__caption-text {
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    letter-spacing: var(--tracking-normal);
+  }
+
+  /* ─── PROGRESS BAR ─── */
+  .gallery-scroll__progress {
+    height: 1px;
+    background: var(--color-border);
+    margin: 0 var(--gutter) var(--space-7);
+  }
+
+  .gallery-scroll__progress-fill {
+    height: 100%;
+    background: var(--color-text-primary);
+    width: 0%;
+    transition: width var(--duration-fast) var(--ease-snappy);
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    .gallery-scroll__track {
+      padding: var(--space-5) var(--gutter-mobile);
+      gap: var(--space-4);
+    }
+
+    .gallery-scroll__item {
+      flex: 0 0 80vw;
+    }
+
+    .gallery-scroll__header {
+      padding: var(--space-4) var(--gutter-mobile);
+    }
+
+    .gallery-scroll__progress {
+      margin: 0 var(--gutter-mobile) var(--space-5);
+    }
+  }
+</style>
+
+<script>
+  /**
+   * Horizontal Scroll Controller
+   * ─────────────────────────────────────────────────────────
+   * 1. Converts vertical wheel events to horizontal scroll
+   * 2. Updates counter and progress bar on scroll
+   */
+  (function initHorizontalScroll() {
+    const track = document.getElementById('scroll-track');
+    const counter = document.getElementById('scroll-counter');
+    const progress = document.getElementById('scroll-progress');
+    if (!track) return;
+
+    // Convert vertical scroll to horizontal
+    track.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        track.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+
+    // Update counter + progress on scroll
+    function updateUI() {
+      const scrollLeft = track.scrollLeft;
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      const progressPercent = maxScroll > 0 ? (scrollLeft / maxScroll) * 100 : 0;
+
+      // Update progress bar
+      if (progress) {
+        progress.style.width = `${progressPercent}%`;
+      }
+
+      // Update counter — find which item is most visible
+      if (counter) {
+        const items = track.querySelectorAll('.gallery-scroll__item');
+        let currentIndex = 0;
+
+        items.forEach((item, i) => {
+          const rect = item.getBoundingClientRect();
+          const trackRect = track.getBoundingClientRect();
+          if (rect.left <= trackRect.left + trackRect.width / 2) {
+            currentIndex = i;
+          }
+        });
+
+        counter.textContent = String(currentIndex + 1).padStart(2, '0');
+      }
+    }
+
+    track.addEventListener('scroll', () => {
+      requestAnimationFrame(updateUI);
+    }, { passive: true });
+
+    // Initial state
+    updateUI();
+  })();
+</script>

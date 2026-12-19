@@ -1,0 +1,79 @@
+---
+/* ═══════════════════════════════════════════════════════════
+   CONTENT: MANIFESTO BLOCK
+   ─────────────────────────────────────────────────────────
+   Large, bold statement text. Centered, dramatic typography.
+   Perfect for artist statements, brand manifestos.
+   
+   Props:
+   - text: string (the manifesto text)
+   - size: 'large' | 'xlarge' | 'hero'
+   - align: 'center' | 'left'
+   ═══════════════════════════════════════════════════════════ */
+
+const {
+  text,
+  size = 'xlarge',
+  align = 'center'
+} = Astro.props;
+
+const sizeMap = {
+  large: 'var(--text-fluid-2xl)',
+  xlarge: 'var(--text-fluid-3xl)',
+  hero: 'var(--text-fluid-hero)',
+};
+const fontSize = sizeMap[size] || sizeMap.xlarge;
+---
+
+<section class={`content-manifesto content-manifesto--${align}`} style={`--manifesto-size: ${fontSize}`}>
+  <div class="content-manifesto__inner">
+    <p class="content-manifesto__text" data-animate="fade-in">
+      {text}
+    </p>
+  </div>
+</section>
+
+<style>
+  .content-manifesto {
+    padding: var(--space-12) var(--gutter);
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-bg-primary);
+  }
+
+  .content-manifesto__inner {
+    max-width: var(--content-max);
+    width: 100%;
+  }
+
+  /* Center alignment */
+  .content-manifesto--center .content-manifesto__inner {
+    text-align: center;
+  }
+
+  /* Left alignment */
+  .content-manifesto--left .content-manifesto__inner {
+    text-align: left;
+    max-width: var(--content-narrow);
+  }
+
+  /* ─── TEXT ─── */
+  .content-manifesto__text {
+    font-family: var(--font-display);
+    font-size: var(--manifesto-size);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text-primary);
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    .content-manifesto {
+      padding: var(--space-9) var(--gutter-mobile);
+      min-height: 60vh;
+    }
+  }
+</style>

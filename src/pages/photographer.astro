@@ -1,0 +1,132 @@
+---
+/* ═══════════════════════════════════════════════════════════
+   PAGE: THE VISUAL ARCHIVIST (Photographer/Cinematographer)
+   ─────────────────────────────────────────────────────────
+   Cinematic, horizontal sequencing, deep blacks.
+   
+   Composition:
+   1. HeroMedia — Cinematic fullscreen image
+   2. GalleryScroll — Horizontal photo sequence (signature)
+   3. ContentEditorial — About/artist statement
+   4. GalleryMasonry — Selected works grid
+   5. ContentManifesto — Photography philosophy
+   6. UtilityContact — Commission info
+   7. UtilityFooter — Representation
+   ═══════════════════════════════════════════════════════════ */
+
+import ArtistTemplateLayout from '@layouts/ArtistTemplateLayout.astro';
+import '@styles/themes/photographer.css';
+
+import HeroMedia from '@modules/HeroMedia.astro';
+import GalleryScroll from '@modules/GalleryScroll.astro';
+import ContentEditorial from '@modules/ContentEditorial.astro';
+import GalleryMasonry from '@modules/GalleryMasonry.astro';
+import ContentManifesto from '@modules/ContentManifesto.astro';
+import UtilityContact from '@modules/UtilityContact.astro';
+import UtilityFooter from '@modules/UtilityFooter.astro';
+
+// Horizontal photo sequence — the signature element
+const sequence = [
+  { src: 'https://picsum.photos/seed/photo1/1000/670', alt: 'Tokyo', caption: 'Tokyo, 2025' },
+  { src: 'https://picsum.photos/seed/photo2/1000/670', alt: 'Kyoto', caption: 'Kyoto, 2025' },
+  { src: 'https://picsum.photos/seed/photo3/1000/670', alt: 'Lisbon', caption: 'Lisbon, 2024' },
+  { src: 'https://picsum.photos/seed/photo4/1000/670', alt: 'Havana', caption: 'Havana, 2024' },
+  { src: 'https://picsum.photos/seed/photo5/1000/670', alt: 'Marrakech', caption: 'Marrakech, 2024' },
+  { src: 'https://picsum.photos/seed/photo6/1000/670', alt: 'Reykjavik', caption: 'Reykjavik, 2023' },
+  { src: 'https://picsum.photos/seed/photo7/1000/670', alt: 'Patagonia', caption: 'Patagonia, 2023' },
+  { src: 'https://picsum.photos/seed/photo8/1000/670', alt: 'Rajasthan', caption: 'Rajasthan, 2023' },
+];
+
+// Selected works for masonry grid
+const selectedWorks = [
+  { src: 'https://picsum.photos/seed/selected1/600/800', alt: 'The Weight of Light, 2025', aspect: 'tall' },
+  { src: 'https://picsum.photos/seed/selected2/800/600', alt: 'Urban Geometry, 2025', aspect: 'wide' },
+  { src: 'https://picsum.photos/seed/selected3/600/600', alt: 'Solitude, 2024', aspect: 'square' },
+  { src: 'https://picsum.photos/seed/selected4/600/900', alt: 'Passage, 2024', aspect: 'tall' },
+  { src: 'https://picsum.photos/seed/selected5/800/500', alt: 'Horizon, 2024', aspect: 'wide' },
+  { src: 'https://picsum.photos/seed/selected6/600/600', alt: 'Threshold, 2023', aspect: 'square' },
+];
+---
+
+<ArtistTemplateLayout
+  theme="photographer"
+  title="Ana Reyes — The Visual Archivist"
+  description="Photographer and visual storyteller. Cinematic, horizontal sequencing, deep blacks."
+  ogImage="https://picsum.photos/seed/photographer-og/1200/630"
+  navLinks={[
+    { label: 'Portfolio', href: '#portfolio' },
+    { label: 'About', href: '#about' },
+    { label: 'Contact', href: '#contact' },
+  ]}
+  navVariant="overlay"
+>
+  <!-- ═══ HERO: Cinematic fullscreen ═══ -->
+  <HeroMedia
+    mediaSrc="https://picsum.photos/seed/photo-hero/1920/1080"
+    mediaType="image"
+    title="Ana Reyes"
+    subtitle="Photographer / Visual Storyteller"
+    ctaText="View Portfolio"
+    ctaHref="#portfolio"
+    overlay={true}
+    variant="bottom-left"
+  />
+
+  <!-- ═══ PORTFOLIO: Horizontal sequence (signature) ═══ -->
+  <section id="portfolio">
+    <GalleryScroll
+      items={sequence}
+      itemWidth="65vw"
+      showCounter={true}
+      title="Recent Work"
+    />
+  </section>
+
+  <!-- ═══ ABOUT: Artist statement ═══ -->
+  <section id="about">
+    <ContentEditorial
+      title="About"
+      content="<p>I photograph the spaces between moments. Not the event itself, but the quiet that follows — the empty street after the parade, the room after the conversation, the landscape after the light has moved on.</p><p>My work is an archive of absence. Each image is an attempt to hold onto something that is already gone. The photograph is not the thing — it is the memory of the thing, fixed in silver and light.</p><p>I work primarily on medium format film. The process is slow, deliberate. Each frame costs something — not just money, but attention. This constraint is the gift. It forces me to see before I shoot, to wait for the moment rather than chase it.</p>"
+      dropCap={true}
+      pullQuote="A photograph is a secret about a secret. The more you look, the less you see."
+      maxWidth="normal"
+    />
+  </section>
+
+  <!-- ═══ SELECTED WORKS: Masonry grid ═══ -->
+  <section>
+    <GalleryMasonry
+      items={selectedWorks}
+      columns={3}
+      gap="normal"
+      caption={true}
+    />
+  </section>
+
+  <!-- ═══ MANIFESTO ═══ -->
+  <ContentManifesto
+    text="Photography is the art of observation. It has little to do with what you see and everything to do with the way you see it."
+    size="xlarge"
+    align="center"
+  />
+
+  <!-- ═══ CONTACT ═══ -->
+  <UtilityContact
+    email="studio@anareyes.com"
+    location="Mexico City, MX"
+    showForm={false}
+    heading="Commission Work"
+  />
+
+  <!-- ═══ FOOTER ═══ -->
+  <UtilityFooter
+    artistName="Ana Reyes"
+    socialLinks={[
+      { label: 'Instagram', href: '#' },
+      { label: 'Website', href: '#' },
+      { label: 'Prints', href: '#' },
+    ]}
+    showBackToTop={true}
+    variant="minimal"
+  />
+</ArtistTemplateLayout>

@@ -1,0 +1,158 @@
+---
+/* ═══════════════════════════════════════════════════════════
+   PRELOADER
+   ─────────────────────────────────────────────────────────
+   A refined loading screen that masks initial page assembly.
+   Uses a minimal counter animation and exits with the
+   page transition system. Respects reduced-motion preferences.
+   ═══════════════════════════════════════════════════════════ */
+---
+
+<div class="preloader" id="preloader" aria-label="Loading" role="status">
+  <div class="preloader__content">
+    <span class="preloader__counter" id="preloader-counter">0</span>
+    <span class="preloader__unit">%</span>
+  </div>
+  <div class="preloader__bar">
+    <div class="preloader__bar-fill" id="preloader-bar"></div>
+  </div>
+</div>
+
+<style>
+  .preloader {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-preloader);
+    background: var(--color-bg-primary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-7);
+    transition: opacity var(--duration-slow) var(--ease-primary);
+  }
+
+  /* Exit state */
+  .preloader--done {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .preloader__content {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-1);
+    font-family: var(--font-display);
+    color: var(--color-text-primary);
+  }
+
+  .preloader__counter {
+    font-size: var(--text-4xl);
+    font-weight: var(--weight-light);
+    letter-spacing: var(--tracking-tighter);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    min-width: 3ch;
+    text-align: right;
+  }
+
+  .preloader__unit {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-regular);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-text-muted);
+  }
+
+  /* Progress bar */
+  .preloader__bar {
+    width: 120px;
+    height: 1px;
+    background: var(--color-border);
+    overflow: hidden;
+  }
+
+  .preloader__bar-fill {
+    height: 100%;
+    background: var(--color-text-primary);
+    width: 0%;
+    transition: width var(--duration-fast) var(--ease-snappy);
+  }
+</style>
+
+<script>
+  /**
+   * Preloader Controller
+   * ─────────────────────────────────────────────────────────
+   * Simulates progress based on actual resource loading.
+   * Minimum display time ensures the animation is visible.
+   * Exits by revealing the page transition system.
+   */
+  (function initPreloader() {
+    const preloader = document.getElementById('preloader');
+    const counter = document.getElementById('preloader-counter');
+    const bar = document.getElementById('preloader-bar');
+    if (!preloader || !counter || !bar) return;
+
+    const MIN_DISPLAY_TIME = 800; // ms — minimum time preloader shows
+    const startTime = Date.now();
+    let progress = 0;
+    let targetProgress = 0;
+
+    // Simulate progress based on actual page load events
+    function updateTarget(value) {
+      targetProgress = Math.max(targetProgress, Math.min(value, 100));
+    }
+
+    // Browser loading events
+    if (document.readyState === 'complete') {
+      updateTarget(90);
+    } else {
+      window.addEventListener('load', () => updateTarget(90));
+    }
+
+    // Simulated incremental progress
+    function tick() {
+      if (progress < targetProgress) {
+        // Ease toward target
+        progress += (targetProgress - progress) * 0.1;
+        progress = Math.min(progress, targetProgress);
+      } else if (targetProgress >= 90 && progress < 100) {
+        // Once page is loaded, finish up
+        progress += 2;
+      }
+
+      const displayProgress = Math.round(progress);
+      counter.textContent = displayProgress;
+      bar.style.width = `${displayProgress}%`;
+
+      if (progress < 100) {
+        requestAnimationFrame(tick);
+      } else {
+        // Ensure minimum display time
+        const elapsed = Date.now() - startTime;
+        const remaining = Math.max(0, MIN_DISPLAY_TIME - elapsed);
+
+        setTimeout(exitPreloader, remaining);
+      }
+    }
+
+    function exitPreloader() {
+      preloader.classList.add('preloader--done');
+
+      // Remove from DOM after transition
+      setTimeout(() => {
+        preloader.remove();
+      }, 700);
+    }
+
+    // Start the animation
+    requestAnimationFrame(tick);
+
+    // Safety: force exit after 5 seconds regardless
+    setTimeout(() => {
+      if (!preloader.classList.contains('preloader--done')) {
+        updateTarget(100);
+      }
+    }, 5000);
+  })();
+</script>

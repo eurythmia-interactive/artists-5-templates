@@ -1,0 +1,60 @@
+---
+/* ═══════════════════════════════════════════════════════════
+   ARTIST TEMPLATE LAYOUT
+   ─────────────────────────────────────────────────────────
+   The "Chameleon" wrapper. Extends BaseLayout and sets the
+   data-theme attribute that triggers theme-specific CSS.
+   
+   IMPORTANT: Each page must import its own theme CSS file.
+   This ensures only the needed CSS is bundled per page.
+   
+   Example in a page:
+   ```
+   import ArtistTemplateLayout from '@layouts/ArtistTemplateLayout.astro';
+   import '@styles/themes/musician.css';  // Only this theme is loaded
+   ```
+   
+   Props:
+   - theme: 'musician' | 'painter' | 'scenographer' | 'designer' | 'photographer'
+   - title: string
+   - description: string
+   - ogImage: string
+   - navLinks: Array<{label: string, href: string}>
+   - navVariant: 'default' | 'overlay' | 'minimal'
+   ═══════════════════════════════════════════════════════════ */
+
+import BaseLayout from './BaseLayout.astro';
+
+const {
+  theme,
+  title = 'Artist Studio',
+  description = '',
+  ogImage = '',
+  navLinks = [],
+  navVariant = 'default',
+} = Astro.props;
+
+// Validate theme prop
+const validThemes = ['musician', 'painter', 'scenographer', 'designer', 'photographer'];
+const resolvedTheme = validThemes.includes(theme) ? theme : 'musician';
+---
+
+<!-- 
+  The data-theme attribute on <html> triggers the theme's CSS overrides.
+  The theme CSS file is imported by the page itself, ensuring only the
+  needed CSS is bundled (not all 5 themes on every page).
+-->
+<BaseLayout
+  title={title}
+  description={description}
+  ogImage={ogImage}
+  navLinks={navLinks}
+  navVariant={navVariant}
+>
+  <!-- Set the theme attribute on the html element -->
+  <script define:vars={{ theme: resolvedTheme }}>
+    document.documentElement.setAttribute('data-theme', theme);
+  </script>
+  
+  <slot />
+</BaseLayout>

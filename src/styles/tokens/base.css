@@ -1,0 +1,144 @@
+/* ═══════════════════════════════════════════════════════════
+   BASE DESIGN TOKENS
+   ─────────────────────────────────────────────────────────
+   The atomic layer. Every visual decision in all 5 templates
+   traces back to these variables. Themes override these at
+   :root via their own cascade — never edit these directly
+   for template-specific changes.
+
+   Spacing: strict 4px/8px grid
+   Colors: curated off-blacks and gallery whites
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+  /* ─── SPATIAL GRID (4px base unit) ─── */
+  --space-unit: 4px;
+  --space-1:  calc(var(--space-unit) * 1);   /*  4px */
+  --space-2:  calc(var(--space-unit) * 2);   /*  8px */
+  --space-3:  calc(var(--space-unit) * 3);   /* 12px */
+  --space-4:  calc(var(--space-unit) * 4);   /* 16px */
+  --space-5:  calc(var(--space-unit) * 6);   /* 24px */
+  --space-6:  calc(var(--space-unit) * 8);   /* 32px */
+  --space-7:  calc(var(--space-unit) * 12);  /* 48px */
+  --space-8:  calc(var(--space-unit) * 16);  /* 64px */
+  --space-9:  calc(var(--space-unit) * 24);  /* 96px */
+  --space-10: calc(var(--space-unit) * 32);  /* 128px */
+  --space-11: calc(var(--space-unit) * 48);  /* 192px */
+  --space-12: calc(var(--space-unit) * 64);  /* 256px */
+
+  /* ─── COLOR: OFF-BLACK PALETTE ─── */
+  /* Deep blacks for backgrounds, layered for depth */
+  --black-void:     #050505;   /* Absolute depth — used sparingly */
+  --black-obsidian: #0A0A0A;   /* Primary dark background */
+  --black-carbon:   #111111;   /* Secondary dark surface */
+  --black-graphite: #1A1A1A;   /* Elevated dark surface */
+  --black-iron:     #222222;   /* Borders, dividers on dark */
+
+  /* ─── COLOR: GALLERY WHITE PALETTE ─── */
+  /* Warm, curated whites — never pure #FFF */
+  --white-alabaster: #FAFAF8;  /* Primary light background */
+  --white-marble:    #F5F5F3;  /* Secondary light surface */
+  --white-linen:     #EEEEEB;  /* Subtle separation */
+  --white-bone:      #E0E0DC;  /* Borders, dividers on light */
+
+  /* ─── COLOR: NEUTRAL MIDTONES ─── */
+  --gray-warm-1: #8A8A85;     /* Muted text on dark */
+  --gray-warm-2: #6B6B66;     /* Secondary text on dark */
+  --gray-warm-3: #4A4A46;     /* Subtle elements on dark */
+  --gray-cool-1: #9A9A9A;     /* Muted text on light */
+  --gray-cool-2: #7A7A7A;     /* Secondary text on light */
+  --gray-cool-3: #5A5A5A;     /* Subtle elements on light */
+
+  /* ─── SEMANTIC COLOR TOKENS ─── */
+  /* These are what components actually reference.
+     Themes override THESE, not the raw palette above. */
+  --color-bg-primary:    var(--black-obsidian);
+  --color-bg-secondary:  var(--black-carbon);
+  --color-bg-elevated:   var(--black-graphite);
+  --color-text-primary:  var(--white-alabaster);
+  --color-text-secondary: var(--gray-warm-1);
+  --color-text-muted:    var(--gray-warm-2);
+  --color-border:        var(--black-iron);
+  --color-accent:        var(--white-alabaster);
+
+  /* ─── LAYOUT ─── */
+  --viewport-max:      1920px;
+  --content-max:       1440px;
+  --content-narrow:    800px;
+  --gutter:            var(--space-7);       /* 48px */
+  --gutter-mobile:     var(--space-5);       /* 24px */
+
+  /* ─── Z-INDEX SCALE (limited, intentional) ─── */
+  --z-base:       1;
+  --z-raised:     10;
+  --z-sticky:     100;
+  --z-overlay:    1000;
+  --z-modal:      2000;
+  --z-cursor:     9999;
+  --z-preloader:  10000;
+
+  /* ─── BORDERS ─── */
+  --radius-none:    0;
+  --radius-subtle:  2px;
+  --radius-soft:    4px;
+  --radius-round:   50%;
+
+  /* ─── GLOBAL RESET DEFAULTS ─── */
+  --selection-bg: var(--color-accent);
+  --selection-text: var(--color-bg-primary);
+}
+
+/* ─── GLOBAL RESET ─── */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Smooth scrolling only when user hasn't requested reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Selection styling */
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-text);
+}
+
+html {
+  font-size: 100%; /* 16px base — respects user preferences */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+img, picture, video, canvas, svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  all: unset;
+  cursor: pointer;
+}

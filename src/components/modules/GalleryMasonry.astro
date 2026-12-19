@@ -1,0 +1,135 @@
+---
+/* ═══════════════════════════════════════════════════════════
+   GALLERY: MASONRY GRID
+   ─────────────────────────────────────────────────────────
+   CSS-column-based masonry. No JS layout calculations.
+   Items reveal on scroll with staggered timing.
+   
+   Props:
+   - items: Array<{src: string, alt: string, aspect?: 'tall' | 'wide' | 'square'}>
+   - columns: 2 | 3 | 4 (default: 3)
+   - gap: 'tight' | 'normal' | 'loose' (default: 'normal')
+   - caption: boolean (show alt text as caption)
+   ═══════════════════════════════════════════════════════════ */
+
+const {
+  items = [],
+  columns = 3,
+  gap = 'normal',
+  caption = false
+} = Astro.props;
+
+const gapMap = {
+  tight: 'var(--space-3)',
+  normal: 'var(--space-5)',
+  loose: 'var(--space-8)',
+};
+const gapValue = gapMap[gap] || gapMap.normal;
+---
+
+<section class={`gallery-masonry gallery-masonry--col-${columns}`} style={`--gallery-gap: ${gapValue}`}>
+  <div class="gallery-masonry__grid">
+    {items.map((item, i) => (
+      <figure
+        class={`gallery-masonry__item gallery-masonry__item--${item.aspect || 'auto'}`}
+        data-animate="fade-up"
+        style={`--stagger-index: ${i}`}
+        data-cursor="media"
+      >
+        <div class="gallery-masonry__image-wrapper">
+          <img
+            class="gallery-masonry__image"
+            src={item.src}
+            alt={item.alt}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        {caption && item.alt && (
+          <figcaption class="gallery-masonry__caption">
+            {item.alt}
+          </figcaption>
+        )}
+      </figure>
+    ))}
+  </div>
+</section>
+
+<style>
+  .gallery-masonry {
+    padding: var(--space-10) var(--gutter);
+    max-width: var(--viewport-max);
+    margin: 0 auto;
+  }
+
+  /* ─── CSS COLUMN MASONRY ─── */
+  .gallery-masonry__grid {
+    column-count: 3;
+    column-gap: var(--gallery-gap);
+  }
+
+  .gallery-masonry--col-2 .gallery-masonry__grid {
+    column-count: 2;
+  }
+
+  .gallery-masonry--col-4 .gallery-masonry__grid {
+    column-count: 4;
+  }
+
+  /* ─── ITEMS ─── */
+  .gallery-masonry__item {
+    break-inside: avoid;
+    margin-bottom: var(--gallery-gap);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .gallery-masonry__image-wrapper {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-bg-secondary);
+  }
+
+  .gallery-masonry__image {
+    width: 100%;
+    height: auto;
+    display: block;
+    transition: transform var(--duration-slow) var(--ease-primary);
+  }
+
+  /* Hover: subtle zoom */
+  .gallery-masonry__item:hover .gallery-masonry__image {
+    transform: scale(1.03);
+  }
+
+  /* ─── CAPTION ─── */
+  .gallery-masonry__caption {
+    padding: var(--space-3) 0;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    letter-spacing: var(--tracking-normal);
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 1024px) {
+    .gallery-masonry__grid {
+      column-count: 2;
+    }
+    .gallery-masonry--col-4 .gallery-masonry__grid {
+      column-count: 3;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .gallery-masonry {
+      padding: var(--space-8) var(--gutter-mobile);
+    }
+    .gallery-masonry__grid {
+      column-count: 1;
+    }
+    .gallery-masonry--col-2 .gallery-masonry__grid {
+      column-count: 1;
+    }
+  }
+</style>

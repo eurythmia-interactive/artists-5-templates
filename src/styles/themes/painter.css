@@ -1,0 +1,157 @@
+/* ═══════════════════════════════════════════════════════════
+   THEME: PAINTER (The Canvas Curator)
+   ─────────────────────────────────────────────────────────
+   Pristine, gallery-white, editorial. Alabaster backgrounds,
+   refined serif typography, slow elegant motion.
+   
+   Personality: Sophisticated, contemplative, timeless, curated.
+   ═══════════════════════════════════════════════════════════ */
+
+:root[data-theme="painter"] {
+  /* ─── COLOR: GALLERY WHITE PALETTE ─── */
+  --color-bg-primary:    var(--white-alabaster);
+  --color-bg-secondary:  var(--white-marble);
+  --color-bg-elevated:   var(--white-linen);
+  --color-text-primary:  var(--black-obsidian);
+  --color-text-secondary: var(--gray-cool-2);
+  --color-text-muted:    var(--gray-cool-1);
+  --color-border:        var(--white-bone);
+  
+  /* Accent: Muted ochre for that classical art feel */
+  --color-accent:        #C9A66B;
+
+  /* ─── TYPOGRAPHY: REFINED SERIF ─── */
+  --font-display: 'Playfair Display', 'Georgia', serif;
+  --font-body:    'Inter', -apple-system, sans-serif;
+  --font-mono:    'JetBrains Mono', 'SF Mono', monospace;
+
+  /* Slightly looser tracking for elegance */
+  --tracking-tighter: -0.03em;
+  --tracking-tight:   -0.01em;
+  --tracking-wide:    0.06em;
+  --tracking-wider:   0.1em;
+
+  /* ─── MOTION: SLOW, ELEGANT, GRACEFUL ─── */
+  /* Primary easing: Smooth, refined, sophisticated */
+  --ease-primary:   var(--ease-elegant);
+  --ease-secondary: var(--ease-gentle);
+  --ease-interactive: var(--ease-snappy);
+  --ease-reveal:    var(--ease-dramatic);
+
+  /* Slower durations for that contemplative, gallery pace */
+  --duration-instant:   150ms;
+  --duration-fast:      300ms;
+  --duration-normal:    600ms;
+  --duration-slow:      900ms;
+  --duration-dramatic:  1400ms;
+  --duration-epic:      2000ms;
+  --duration-glacial:   3000ms;
+
+  /* ─── THEME-SPECIFIC CUSTOM PROPERTIES ─── */
+  /* Subtle shadow for depth */
+  --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.05);
+  --shadow-medium: 0 8px 40px rgba(0, 0, 0, 0.08);
+  
+  /* Gallery frame effect */
+  --frame-padding: var(--space-5);
+  --frame-border: 1px solid var(--color-border);
+}
+
+/* ─── THEME-SPECIFIC COMPONENT STYLES ─── */
+
+/* Hero title: Elegant serif, not all caps */
+[data-theme="painter"] .hero-type__title,
+[data-theme="painter"] .hero-media__title {
+  text-transform: none;
+  font-style: normal;
+  font-weight: var(--weight-bold);
+}
+
+/* Italic accent words */
+[data-theme="painter"] .hero-type__accent {
+  font-style: italic;
+  font-weight: var(--weight-light);
+}
+
+/* Links with subtle underline */
+[data-theme="painter"] a {
+  text-decoration: none;
+  border-bottom: 1px solid var(--color-border);
+  transition: border-color var(--duration-fast) var(--ease-interactive);
+}
+
+[data-theme="painter"] a:hover {
+  border-color: var(--color-accent);
+}
+
+/* Navigation links without uppercase */
+[data-theme="painter"] .nav__link-text {
+  text-transform: none;
+  letter-spacing: var(--tracking-normal);
+  font-weight: var(--weight-regular);
+}
+
+/* Gallery images with frame effect */
+[data-theme="painter"] .gallery-masonry__image-wrapper {
+  padding: var(--frame-padding);
+  border: var(--frame-border);
+  background: var(--color-bg-primary);
+  box-shadow: var(--shadow-soft);
+}
+
+[data-theme="painter"] .gallery-masonry__image-wrapper:hover {
+  box-shadow: var(--shadow-medium);
+}
+
+/* Editorial text with elegant drop cap */
+[data-theme="painter"] .content-editorial__body--dropcap :global(p:first-of-type::first-letter) {
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--color-accent);
+}
+
+/* Pull quote with accent border */
+[data-theme="painter"] .content-editorial__quote {
+  border-left-color: var(--color-accent);
+}
+
+/* Buttons with refined styling */
+[data-theme="painter"] .hero-media__cta,
+[data-theme="painter"] .hero-split__cta {
+  border-color: var(--color-text-primary);
+  background: transparent;
+  color: var(--color-text-primary);
+}
+
+[data-theme="painter"] .hero-media__cta:hover,
+[data-theme="painter"] .hero-split__cta:hover {
+  background: var(--color-text-primary);
+  color: var(--color-bg-primary);
+}
+
+/* Selection color */
+[data-theme="painter"] ::selection {
+  background: var(--color-accent);
+  color: var(--color-bg-primary);
+}
+
+/* ─── BACKGROUND TEXTURE ─── */
+/* Subtle paper texture via gradient */
+[data-theme="painter"] body {
+  background-image: 
+    radial-gradient(circle at 50% 50%, rgba(201, 166, 107, 0.03) 0%, transparent 50%);
+}
+
+/* ─── CUSTOM SCROLLBAR ─── */
+[data-theme="painter"] ::-webkit-scrollbar {
+  width: 8px;
+}
+
+[data-theme="painter"] ::-webkit-scrollbar-track {
+  background: var(--white-marble);
+}
+
+[data-theme="painter"] ::-webkit-scrollbar-thumb {
+  background: var(--color-accent);
+  border-radius: 4px;
+}

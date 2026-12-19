@@ -1,0 +1,21 @@
+{
+  "name": "artists-5-templates",
+  "type": "module",
+  "version": "0.0.1",
+  "description": "Modular Design Engine: 5 distinct landing page templates for different artist archetypes",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^12.0.0",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^5.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  }
+}

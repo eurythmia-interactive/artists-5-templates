@@ -1,0 +1,177 @@
+/* ═══════════════════════════════════════════════════════════
+   THEME: SCENOGRAPHER (The Spatial Illusionist)
+   ─────────────────────────────────────────────────────────
+   Theatrical, deep perspective, blueprint aesthetics.
+   Deep navy backgrounds, technical typography, dramatic reveals.
+   
+   Personality: Architectural, precise, theatrical, visionary.
+   ═══════════════════════════════════════════════════════════ */
+
+:root[data-theme="scenographer"] {
+  /* ─── COLOR: BLUEPRINT PALETTE ─── */
+  --color-bg-primary:    #0A1628;      /* Deep navy */
+  --color-bg-secondary:  #0F1F3A;      /* Slightly lighter navy */
+  --color-bg-elevated:   #152A4A;      /* Elevated surface */
+  --color-text-primary:  #E8F4FF;      /* Ice white with blue tint */
+  --color-text-secondary: #8BA6C9;     /* Muted blue-gray */
+  --color-text-muted:    #5A7A9E;      /* Subtle blue-gray */
+  --color-border:        #1E3A5F;      /* Navy border */
+  
+  /* Accent: Cyan blueprint line */
+  --color-accent:        #00D9FF;
+
+  /* ─── TYPOGRAPHY: TECHNICAL, GEOMETRIC ─── */
+  --font-display: 'Space Mono', 'JetBrains Mono', monospace;
+  --font-body:    'Inter', -apple-system, sans-serif;
+  --font-mono:    'Space Mono', 'JetBrains Mono', monospace;
+
+  /* Monospace tracking for technical feel */
+  --tracking-tighter: -0.02em;
+  --tracking-tight:   -0.01em;
+  --tracking-wide:    0.08em;
+  --tracking-wider:   0.12em;
+  --tracking-widest:  0.2em;
+
+  /* ─── MOTION: THEATRICAL, DRAMATIC ─── */
+  /* Primary easing: Slow build, powerful release */
+  --ease-primary:   var(--ease-dramatic);
+  --ease-secondary: var(--ease-gentle);
+  --ease-interactive: var(--ease-snappy);
+  --ease-reveal:    var(--ease-dramatic);
+
+  /* Deliberate, theatrical timing */
+  --duration-instant:   120ms;
+  --duration-fast:      250ms;
+  --duration-normal:    500ms;
+  --duration-slow:      800ms;
+  --duration-dramatic:  1200ms;
+  --duration-epic:      1800ms;
+  --duration-glacial:   2800ms;
+
+  /* ─── THEME-SPECIFIC CUSTOM PROPERTIES ─── */
+  /* Blueprint grid */
+  --blueprint-grid: linear-gradient(
+    var(--color-border) 1px,
+    transparent 1px
+  ),
+  linear-gradient(
+    90deg,
+    var(--color-border) 1px,
+    transparent 1px
+  );
+  --blueprint-size: 50px 50px;
+  
+  /* Perspective depth */
+  --perspective-depth: 1000px;
+  
+  /* Glow for accent elements */
+  --glow-cyan: 0 0 30px rgba(0, 217, 255, 0.4);
+}
+
+/* ─── THEME-SPECIFIC COMPONENT STYLES ─── */
+
+/* Body with blueprint grid */
+[data-theme="scenographer"] body {
+  background-image: var(--blueprint-grid);
+  background-size: var(--blueprint-size);
+  background-attachment: fixed;
+}
+
+/* Hero title: Technical, uppercase, wide tracking */
+[data-theme="scenographer"] .hero-type__title,
+[data-theme="scenographer"] .hero-media__title {
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-widest);
+  font-weight: var(--weight-regular);
+  font-family: var(--font-display);
+}
+
+/* Subtitle with technical styling */
+[data-theme="scenographer"] .hero-type__subtitle,
+[data-theme="scenographer"] .hero-media__subtitle {
+  font-family: var(--font-mono);
+  letter-spacing: var(--tracking-widest);
+  color: var(--color-accent);
+}
+
+/* Navigation with technical feel */
+[data-theme="scenographer"] .nav__link-text {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-widest);
+  font-size: var(--text-xs);
+}
+
+[data-theme="scenographer"] .nav__link-indicator {
+  background: var(--color-accent);
+  height: 2px;
+}
+
+/* Gallery with blueprint aesthetic */
+[data-theme="scenographer"] .gallery-masonry__image-wrapper {
+  border: 1px solid var(--color-accent);
+  box-shadow: var(--glow-cyan);
+}
+
+[data-theme="scenographer"] .gallery-masonry__caption {
+  font-family: var(--font-mono);
+  color: var(--color-accent);
+  letter-spacing: var(--tracking-wide);
+}
+
+/* Buttons with cyan accent */
+[data-theme="scenographer"] .hero-media__cta,
+[data-theme="scenographer"] .hero-split__cta {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-widest);
+}
+
+[data-theme="scenographer"] .hero-media__cta:hover,
+[data-theme="scenographer"] .hero-split__cta:hover {
+  background: var(--color-accent);
+  color: var(--color-bg-primary);
+  box-shadow: var(--glow-cyan);
+}
+
+/* Contact email with technical styling */
+[data-theme="scenographer"] .contact__email {
+  font-family: var(--font-mono);
+  color: var(--color-accent);
+}
+
+/* Footer with blueprint feel */
+[data-theme="scenographer"] .footer__brand-name {
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+}
+
+[data-theme="scenographer"] .footer__social-link {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-widest);
+  font-size: var(--text-xs);
+}
+
+/* Selection color */
+[data-theme="scenographer"] ::selection {
+  background: var(--color-accent);
+  color: var(--color-bg-primary);
+}
+
+/* ─── CUSTOM SCROLLBAR ─── */
+[data-theme="scenographer"] ::-webkit-scrollbar {
+  width: 8px;
+}
+
+[data-theme="scenographer"] ::-webkit-scrollbar-track {
+  background: var(--color-bg-primary);
+}
+
+[data-theme="scenographer"] ::-webkit-scrollbar-thumb {
+  background: var(--color-accent);
+  border-radius: 0;
+}

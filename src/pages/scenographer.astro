@@ -1,0 +1,146 @@
+---
+/* ═══════════════════════════════════════════════════════════
+   PAGE: THE SPATIAL ILLUSIONIST (Scenographer/Stage Designer)
+   ─────────────────────────────────────────────────────────
+   Theatrical, deep perspective, blueprint aesthetics.
+   
+   Composition:
+   1. HeroType — Massive technical typography
+   2. GalleryMasonry — Blueprint/project collection
+   3. ContentEditorial — Design philosophy
+   4. ContentAlternate — Process/methodology
+   5. ContentManifesto — Design statement
+   6. UtilityContact — Commission info
+   7. UtilityFooter — Credits
+   ═══════════════════════════════════════════════════════════ */
+
+import ArtistTemplateLayout from '@layouts/ArtistTemplateLayout.astro';
+import '@styles/themes/scenographer.css';
+
+import HeroType from '@modules/HeroType.astro';
+import GalleryMasonry from '@modules/GalleryMasonry.astro';
+import ContentEditorial from '@modules/ContentEditorial.astro';
+import ContentAlternate from '@modules/ContentAlternate.astro';
+import ContentManifesto from '@modules/ContentManifesto.astro';
+import UtilityContact from '@modules/UtilityContact.astro';
+import UtilityFooter from '@modules/UtilityFooter.astro';
+
+// Project collection
+const projects = [
+  { src: 'https://picsum.photos/seed/scene1/700/900', alt: 'METAMORPHOSIS — Opera, 2025', aspect: 'tall' },
+  { src: 'https://picsum.photos/seed/scene2/900/600', alt: 'VOID ARCHITECTURE — Theater, 2025', aspect: 'wide' },
+  { src: 'https://picsum.photos/seed/scene3/700/700', alt: 'ECHO CHAMBER — Installation, 2024', aspect: 'square' },
+  { src: 'https://picsum.photos/seed/scene4/700/1000', alt: 'LIQUID SPACE — Dance, 2024', aspect: 'tall' },
+  { src: 'https://picsum.photos/seed/scene5/900/500', alt: 'HORIZON LINE — Film, 2024', aspect: 'wide' },
+  { src: 'https://picsum.photos/seed/scene6/700/700', alt: 'GHOST LIGHT — Theater, 2023', aspect: 'square' },
+  { src: 'https://picsum.photos/seed/scene7/700/850', alt: 'PERSPECTIVE ENGINE — Opera, 2023', aspect: 'tall' },
+  { src: 'https://picsum.photos/seed/scene8/900/600', alt: 'BLUEPRINT NO. 7 — Exhibition, 2023', aspect: 'wide' },
+];
+
+// Design process
+const process = [
+  {
+    imageSrc: 'https://picsum.photos/seed/scene-proc1/800/600',
+    imageAlt: 'Script analysis',
+    title: 'Script Analysis',
+    text: 'Every project begins with the text. I dissect the narrative, map the emotional architecture, and identify the spatial metaphors hidden in the subtext. The script is a blueprint waiting to be realized.',
+    reversed: false,
+  },
+  {
+    imageSrc: 'https://picsum.photos/seed/scene-proc2/800/600',
+    imageAlt: 'Model making',
+    title: 'Scale Models',
+    text: 'I build physical models at 1:25 scale. Digital tools are useful, but nothing replaces the tactile understanding of space. The model reveals what the drawing conceals.',
+    reversed: true,
+  },
+  {
+    imageSrc: 'https://picsum.photos/seed/scene-proc3/800/600',
+    imageAlt: 'Technical drawings',
+    title: 'Technical Drawings',
+    text: 'From model to blueprint. Every joint, every sightline, every transformation is documented. The technical drawing is the contract between vision and reality.',
+    reversed: false,
+  },
+  {
+    imageSrc: 'https://picsum.photos/seed/scene-proc4/800/600',
+    imageAlt: 'Stage construction',
+    title: 'Construction & Installation',
+    text: 'The final phase is collaborative. I work with carpenters, electricians, and projection designers to realize the vision. The stage is built, then rebuilt, then built again.',
+    reversed: true,
+  },
+];
+---
+
+<ArtistTemplateLayout
+  theme="scenographer"
+  title="Marcus Kane — The Spatial Illusionist"
+  description="Scenographer and stage designer. Theatrical, deep perspective, blueprint aesthetics."
+  ogImage="https://picsum.photos/seed/scenographer-og/1200/630"
+  navLinks={[
+    { label: 'Projects', href: '#projects' },
+    { label: 'Process', href: '#process' },
+    { label: 'About', href: '#about' },
+    { label: 'Contact', href: '#contact' },
+  ]}
+  navVariant="overlay"
+>
+  <!-- ═══ HERO: Massive technical typography ═══ -->
+  <HeroType
+    title="SPATIAL<br>ILLUSIONIST"
+    subtitle="Scenographer / Stage Designer"
+    accent="ILLUSIONIST"
+    scrollIndicator={true}
+  />
+
+  <!-- ═══ PROJECTS: Blueprint-style masonry ═══ -->
+  <section id="projects">
+    <GalleryMasonry
+      items={projects}
+      columns={3}
+      gap="loose"
+      caption={true}
+    />
+  </section>
+
+  <!-- ═══ PHILOSOPHY: Editorial text ═══ -->
+  <section id="about">
+    <ContentEditorial
+      title="Design Philosophy"
+      content="<p>Stage design is the art of invisible architecture. The audience should never notice the set — they should only feel its effect. Space becomes emotion. Light becomes time. Structure becomes story.</p><p>I work at the intersection of theater, architecture, and technology. Every project is a collaboration between disciplines — directors, choreographers, composers, lighting designers. The scenographer is the translator between worlds.</p><p>My approach is rooted in precision. Every sightline is calculated. Every transformation is rehearsed. But the goal is always to create space for accident — for the moment when the design disappears and only the performance remains.</p>"
+      dropCap={false}
+      pullQuote="The stage is a machine for making the invisible visible."
+      maxWidth="normal"
+    />
+  </section>
+
+  <!-- ═══ PROCESS: Methodology ═══ -->
+  <section id="process">
+    <ContentAlternate items={process} />
+  </section>
+
+  <!-- ═══ MANIFESTO ═══ -->
+  <ContentManifesto
+    text="SPACE IS NOT EMPTY. IT IS WAITING."
+    size="hero"
+    align="center"
+  />
+
+  <!-- ═══ CONTACT ═══ -->
+  <UtilityContact
+    email="studio@marcuskane.com"
+    location="London, UK"
+    showForm={false}
+    heading="Commission a Design"
+  />
+
+  <!-- ═══ FOOTER ═══ -->
+  <UtilityFooter
+    artistName="Marcus Kane"
+    socialLinks={[
+      { label: 'Portfolio', href: '#' },
+      { label: 'LinkedIn', href: '#' },
+      { label: 'Instagram', href: '#' },
+    ]}
+    showBackToTop={true}
+    variant="minimal"
+  />
+</ArtistTemplateLayout>

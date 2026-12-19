@@ -1,0 +1,133 @@
+---
+/* ═══════════════════════════════════════════════════════════
+   SCROLL REVEAL (Global Utility)
+   ─────────────────────────────────────────────────────────
+   IntersectionObserver-based reveal system. Elements with
+   data-animate attributes are hidden until they enter the
+   viewport, then animate in with the specified effect.
+   
+   Usage: Add data-animate="fade-in|slide-up|slide-left|..."
+   Optional: data-delay="200" for staggered timing
+   Optional: data-threshold="0.2" for trigger point
+   
+   This component is included once in BaseLayout.
+   ═══════════════════════════════════════════════════════════ */
+---
+
+<style is:global>
+  /* ─── INITIAL STATES (hidden before reveal) ─── */
+  [data-animate] {
+    opacity: 0;
+    transition:
+      opacity var(--duration-slow) var(--ease-primary),
+      transform var(--duration-slow) var(--ease-primary);
+    transition-delay: calc(var(--stagger-index, 0) * 80ms);
+  }
+
+  /* Fade in — simple opacity */
+  [data-animate="fade-in"] {
+    opacity: 0;
+  }
+
+  /* Slide up — from below */
+  [data-animate="slide-up"] {
+    opacity: 0;
+    transform: translateY(var(--space-7));
+  }
+
+  /* Slide down — from above */
+  [data-animate="slide-down"] {
+    opacity: 0;
+    transform: translateY(calc(var(--space-7) * -1));
+  }
+
+  /* Slide right — from left */
+  [data-animate="slide-right"] {
+    opacity: 0;
+    transform: translateX(calc(var(--space-7) * -1));
+  }
+
+  /* Slide left — from right */
+  [data-animate="slide-left"] {
+    opacity: 0;
+    transform: translateX(var(--space-7));
+  }
+
+  /* Fade up — combined fade + slight rise */
+  [data-animate="fade-up"] {
+    opacity: 0;
+    transform: translateY(var(--space-5));
+  }
+
+  /* Scale in — from slightly smaller */
+  [data-animate="scale-in"] {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  /* ─── REVEALED STATE ─── */
+  [data-animate].is-visible {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+
+  /* ─── CUSTOM DELAY OVERRIDE ─── */
+  [data-delay] {
+    transition-delay: var(--custom-delay, 0ms);
+  }
+</style>
+
+<script>
+  /**
+   * Scroll Reveal Controller
+   * ─────────────────────────────────────────────────────────
+   * Uses IntersectionObserver to detect when elements enter
+   * the viewport and applies the 'is-visible' class.
+   * Respects prefers-reduced-motion.
+   */
+  (function initScrollReveal() {
+    // Check for reduced motion preference
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+      // Immediately reveal all elements
+      document.querySelectorAll('[data-animate]').forEach(el => {
+        el.classList.add('is-visible');
+      });
+      return;
+    }
+
+    const observerOptions = {
+      root: null,
+      rootMargin: '0px 0px -10% 0px', // Trigger slightly before fully in view
+      threshold: 0.1,
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+
+          // Apply custom delay if specified
+          const delay = el.getAttribute('data-delay');
+          if (delay) {
+            el.style.setProperty('--custom-delay', `${delay}ms`);
+          }
+
+          // Reveal with a slight frame delay for smoothness
+          requestAnimationFrame(() => {
+            el.classList.add('is-visible');
+          });
+
+          // Stop observing once revealed
+          observer.unobserve(el);
+        }
+      });
+    }, observerOptions);
+
+    // Observe all animatable elements
+    document.querySelectorAll('[data-animate]').forEach((el) => {
+      observer.observe(el);
+    });
+  })();
+</script>

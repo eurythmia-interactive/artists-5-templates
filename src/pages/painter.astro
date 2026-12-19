@@ -1,0 +1,144 @@
+---
+/* ═══════════════════════════════════════════════════════════
+   PAGE: THE CANVAS CURATOR (Painter/Fine Artist)
+   ─────────────────────────────────────────────────────────
+   Pristine, gallery-white, editorial.
+   
+   Composition:
+   1. HeroSplit — Elegant portrait + bio
+   2. GalleryMasonry — Artwork collection
+   3. ContentEditorial — About statement with drop cap
+   4. ContentAlternate — Creative process
+   5. ContentManifesto — Artist philosophy
+   6. UtilityContact — Studio visits
+   7. UtilityFooter — Gallery representation
+   ═══════════════════════════════════════════════════════════ */
+
+import ArtistTemplateLayout from '@layouts/ArtistTemplateLayout.astro';
+import '@styles/themes/painter.css';
+
+import HeroSplit from '@modules/HeroSplit.astro';
+import GalleryMasonry from '@modules/GalleryMasonry.astro';
+import ContentEditorial from '@modules/ContentEditorial.astro';
+import ContentAlternate from '@modules/ContentAlternate.astro';
+import ContentManifesto from '@modules/ContentManifesto.astro';
+import UtilityContact from '@modules/UtilityContact.astro';
+import UtilityFooter from '@modules/UtilityFooter.astro';
+
+// Artwork collection for masonry gallery
+const artworks = [
+  { src: 'https://picsum.photos/seed/paint1/600/800', alt: 'Whispers of Light, 2025', aspect: 'tall' },
+  { src: 'https://picsum.photos/seed/paint2/800/600', alt: 'Morning Stillness, 2025', aspect: 'wide' },
+  { src: 'https://picsum.photos/seed/paint3/600/600', alt: 'Ephemeral Bloom, 2024', aspect: 'square' },
+  { src: 'https://picsum.photos/seed/paint4/600/900', alt: 'Solitude in Blue, 2024', aspect: 'tall' },
+  { src: 'https://picsum.photos/seed/paint5/800/500', alt: 'Garden at Dusk, 2024', aspect: 'wide' },
+  { src: 'https://picsum.photos/seed/paint6/600/600', alt: 'Memory Fragment, 2023', aspect: 'square' },
+  { src: 'https://picsum.photos/seed/paint7/600/750', alt: 'The Weight of Silence, 2023', aspect: 'tall' },
+  { src: 'https://picsum.photos/seed/paint8/800/600', alt: 'Autumn Reverie, 2023', aspect: 'wide' },
+  { src: 'https://picsum.photos/seed/paint9/600/600', alt: 'Threshold, 2022', aspect: 'square' },
+];
+
+// Creative process
+const process = [
+  {
+    imageSrc: 'https://picsum.photos/seed/canvas-process1/800/600',
+    imageAlt: 'Sketching phase',
+    title: 'Observation',
+    text: 'Every painting begins with seeing. I spend weeks sketching, photographing, and absorbing the subtle shifts of light across landscapes and interiors. The canvas waits.',
+    reversed: false,
+  },
+  {
+    imageSrc: 'https://picsum.photos/seed/canvas-process2/800/600',
+    imageAlt: 'Color mixing',
+    title: 'Color Studies',
+    text: 'I mix pigments by hand, testing combinations on small panels. Each color is weighed against its neighbors — harmony is not accidental, it is earned through patience.',
+    reversed: true,
+  },
+  {
+    imageSrc: 'https://picsum.photos/seed/canvas-process3/800/600',
+    imageAlt: 'Painting in studio',
+    title: 'Execution',
+    text: 'The final painting unfolds over months. Layer upon layer of translucent glaze builds depth. I work slowly, allowing each passage to reveal itself in time.',
+    reversed: false,
+  },
+];
+---
+
+<ArtistTemplateLayout
+  theme="painter"
+  title="Elara Voss — The Canvas Curator"
+  description="Contemporary painter exploring light, memory, and the quiet spaces between moments."
+  ogImage="https://picsum.photos/seed/painter-og/1200/630"
+  navLinks={[
+    { label: 'Gallery', href: '#gallery' },
+    { label: 'About', href: '#about' },
+    { label: 'Process', href: '#process' },
+    { label: 'Contact', href: '#contact' },
+  ]}
+  navVariant="overlay"
+>
+  <!-- ═══ HERO: Elegant split ═══ -->
+  <HeroSplit
+    imageSrc="https://picsum.photos/seed/painter-portrait/800/1000"
+    imageAlt="Elara Voss in her studio"
+    title="Elara Voss"
+    subtitle="Contemporary Painter"
+    description="Exploring the boundaries of light, memory, and the quiet spaces between moments. Oil on canvas, since 2012."
+    ctaText="View Collection"
+    ctaHref="#gallery"
+    reversed={false}
+  />
+
+  <!-- ═══ GALLERY: Masonry collection ═══ -->
+  <section id="gallery">
+    <GalleryMasonry
+      items={artworks}
+      columns={3}
+      gap="normal"
+      caption={true}
+    />
+  </section>
+
+  <!-- ═══ ABOUT: Editorial text ═══ -->
+  <section id="about">
+    <ContentEditorial
+      title="About the Work"
+      content="<p>There is a moment, just before dawn, when the world holds its breath. The light is neither here nor there — it exists in a state of becoming. This is the space I paint.</p><p>My work explores the intersection of memory and perception, the way our minds reconstruct what we've seen into something both familiar and strange. Each canvas is an attempt to capture not the thing itself, but the feeling of having seen it.</p><p>I work primarily in oil, building layers of translucent glaze over months. The process is slow, meditative — a conversation between intention and accident. Some days the paint cooperates; other days it resists. Both are necessary.</p>"
+      dropCap={true}
+      pullQuote="I paint the space between seeing and remembering."
+      maxWidth="normal"
+    />
+  </section>
+
+  <!-- ═══ PROCESS: Alternating blocks ═══ -->
+  <section id="process">
+    <ContentAlternate items={process} />
+  </section>
+
+  <!-- ═══ MANIFESTO ═══ -->
+  <ContentManifesto
+    text="Art is not decoration. It is a way of seeing — a practice of attention in a world that rewards distraction."
+    size="xlarge"
+    align="center"
+  />
+
+  <!-- ═══ CONTACT ═══ -->
+  <UtilityContact
+    email="studio@elaravoss.com"
+    location="Brooklyn, NY"
+    showForm={false}
+    heading="Studio Visits"
+  />
+
+  <!-- ═══ FOOTER ═══ -->
+  <UtilityFooter
+    artistName="Elara Voss"
+    socialLinks={[
+      { label: 'Instagram', href: '#' },
+      { label: 'Artsy', href: '#' },
+      { label: 'Gallery', href: '#' },
+    ]}
+    showBackToTop={true}
+    variant="full"
+  />
+</ArtistTemplateLayout>
