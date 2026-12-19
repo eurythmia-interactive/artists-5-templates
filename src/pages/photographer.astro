@@ -18,6 +18,7 @@ import ArtistTemplateLayout from '@layouts/ArtistTemplateLayout.astro';
 import '@styles/themes/photographer.css';
 
 import HeroMedia from '@modules/HeroMedia.astro';
+import VideoPlayer from '@modules/VideoPlayer.astro';
 import GalleryScroll from '@modules/GalleryScroll.astro';
 import ContentEditorial from '@modules/ContentEditorial.astro';
 import GalleryMasonry from '@modules/GalleryMasonry.astro';
@@ -54,6 +55,7 @@ const selectedWorks = [
   description="Photographer and visual storyteller. Cinematic, horizontal sequencing, deep blacks."
   ogImage="https://picsum.photos/seed/photographer-og/1200/630"
   navLinks={[
+    { label: 'Behind the Lens', href: '#behind-the-lens' },
     { label: 'Portfolio', href: '#portfolio' },
     { label: 'About', href: '#about' },
     { label: 'Contact', href: '#contact' },
@@ -71,6 +73,28 @@ const selectedWorks = [
     overlay={true}
     variant="bottom-left"
   />
+
+  <!-- ═══ BEHIND THE LENS: Cinematic montage ═══ -->
+  <section id="behind-the-lens" class="behind-the-lens-section" data-animate="fade-in">
+    <div class="behind-the-lens-section__inner">
+      <p class="behind-the-lens-section__overline">Behind the Lens</p>
+      <h2 class="behind-the-lens-section__title">The Spaces Between Moments</h2>
+      <p class="behind-the-lens-section__intro">I photograph the spaces between moments. Not the event itself, but the quiet that follows. Watch the world through my lens.</p>
+      
+      <VideoPlayer
+        src={{
+          mp4: '/videos/ana-reyes/video.mp4',
+          webm: '/videos/ana-reyes/video.webm'
+        }}
+        poster="/videos/ana-reyes/poster.webp"
+        alt="Cinematic behind-the-scenes footage from Ana Reyes' photography work"
+        autoplay={false}
+        muted={false}
+        loop={false}
+        aspectRatio="21:9"
+      />
+    </div>
+  </section>
 
   <!-- ═══ PORTFOLIO: Horizontal sequence (signature) ═══ -->
   <section id="portfolio">

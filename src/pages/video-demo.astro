@@ -1,0 +1,198 @@
+---
+/**
+ * Video Player Demo Page
+ * Test page for the vanilla JS video player component
+ */
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import VideoPlayer from '../components/modules/VideoPlayer.astro';
+
+// Sample video configuration - using local files to avoid CORS issues
+const video1 = {
+  src: {
+    mp4: '/videos/test-video.mp4',
+    webm: '/videos/test-video.webm',
+  },
+  poster: '/videos/test-video-poster.webp',
+  alt: 'Test Video - Sample Video',
+  autoplay: true,
+  muted: true,
+  loop: true,
+  aspectRatio: '16:9' as const,
+};
+
+const video2 = {
+  src: {
+    mp4: '/videos/test-video.mp4',
+    webm: '/videos/test-video.webm',
+  },
+  poster: '/videos/test-video-poster.webp',
+  alt: 'Test Video - Manual Play',
+  autoplay: false,
+  muted: false,
+  loop: false,
+  aspectRatio: '16:9' as const,
+};
+
+const video3 = {
+  src: {
+    mp4: '/videos/test-video.mp4',
+    webm: '/videos/test-video.webm',
+  },
+  poster: '/videos/test-video-poster.webp',
+  alt: 'Test Video - Square Format',
+  autoplay: true,
+  muted: true,
+  loop: true,
+  aspectRatio: '1:1' as const,
+};
+
+// Analytics callback (optional)
+const analyticsCallback = 'handleVideoAnalytics';
+---
+
+<BaseLayout title="Video Player Demo">
+  <main class="demo-container">
+    <header class="demo-header">
+      <h1>Video Player Demo</h1>
+      <p>Vanilla JS implementation with lazy loading, mobile optimization, and analytics tracking</p>
+    </header>
+
+    <section class="demo-section">
+      <h2>1. Autoplay, Muted, Looping (16:9)</h2>
+      <p>This video autoplays on desktop, is muted by default, and loops continuously.</p>
+      <VideoPlayer 
+        src={video1.src}
+        poster={video1.poster}
+        alt={video1.alt}
+        autoplay={video1.autoplay}
+        muted={video1.muted}
+        loop={video1.loop}
+        aspectRatio={video1.aspectRatio}
+        onAnalyticsEvent={analyticsCallback}
+      />
+    </section>
+
+    <section class="demo-section">
+      <h2>2. Manual Play, With Sound (16:9)</h2>
+      <p>This video requires user interaction to play and has sound enabled.</p>
+      <VideoPlayer 
+        src={video2.src}
+        poster={video2.poster}
+        alt={video2.alt}
+        autoplay={video2.autoplay}
+        muted={video2.muted}
+        loop={video2.loop}
+        aspectRatio={video2.aspectRatio}
+      />
+    </section>
+
+    <section class="demo-section">
+      <h2>3. Square Format (1:1)</h2>
+      <p>Demonstrates the 1:1 aspect ratio variant.</p>
+      <VideoPlayer 
+        src={video3.src}
+        poster={video3.poster}
+        alt={video3.alt}
+        autoplay={video3.autoplay}
+        muted={video3.muted}
+        loop={video3.loop}
+        aspectRatio={video3.aspectRatio}
+      />
+    </section>
+
+    <section class="demo-section">
+      <h2>4. Force Load (Bypasses Lazy Loading)</h2>
+      <p>This video loads immediately regardless of viewport position.</p>
+      <VideoPlayer 
+        src={video1.src}
+        poster={video1.poster}
+        alt={video1.alt}
+        autoplay={false}
+        muted={true}
+        loop={false}
+        aspectRatio="16:9"
+        forceLoad={true}
+      />
+    </section>
+
+    <section class="demo-section">
+      <h2>Features</h2>
+      <ul>
+        <li>✅ Lazy loading via IntersectionObserver</li>
+        <li>✅ Mobile optimization (iOS Safari, Android)</li>
+        <li>✅ Analytics tracking (optional)</li>
+        <li>✅ Error handling with retry</li>
+        <li>✅ Accessibility (WCAG AA compliant)</li>
+        <li>✅ Respects prefers-reduced-motion</li>
+        <li>✅ Multiple aspect ratios (16:9, 4:3, 1:1, 21:9)</li>
+        <li>✅ Autoplay on desktop, manual play on mobile</li>
+        <li>✅ Mute/unmute controls</li>
+        <li>✅ Loading states and error messages</li>
+      </ul>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  // Global analytics callback (optional)
+  function handleVideoAnalytics(event, properties) {
+    console.log('Video Analytics Event:', event, properties);
+    // In production, send to your analytics service:
+    // gtag('event', event, properties);
+    // mixpanel.track(event, properties);
+  }
+
+  // Make it available globally for the video player
+  window.handleVideoAnalytics = handleVideoAnalytics;
+</script>
+
+<style>
+  .demo-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-8);
+  }
+
+  .demo-header {
+    margin-bottom: var(--space-8);
+    text-align: center;
+  }
+
+  .demo-header h1 {
+    font-size: var(--text-4xl);
+    font-weight: var(--weight-bold);
+    margin-bottom: var(--space-4);
+  }
+
+  .demo-header p {
+    font-size: var(--text-lg);
+    color: var(--color-text-secondary);
+  }
+
+  .demo-section {
+    margin-bottom: var(--space-12);
+  }
+
+  .demo-section h2 {
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-semibold);
+    margin-bottom: var(--space-4);
+  }
+
+  .demo-section p {
+    font-size: var(--text-base);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-6);
+  }
+
+  .demo-section ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .demo-section li {
+    padding: var(--space-2) 0;
+    font-size: var(--text-base);
+  }
+</style>

@@ -84,6 +84,7 @@
    * Uses IntersectionObserver to detect when elements enter
    * the viewport and applies the 'is-visible' class.
    * Respects prefers-reduced-motion.
+   * Waits for preloader to finish before observing.
    */
   (function initScrollReveal() {
     // Check for reduced motion preference
@@ -125,9 +126,36 @@
       });
     }, observerOptions);
 
-    // Observe all animatable elements
-    document.querySelectorAll('[data-animate]').forEach((el) => {
-      observer.observe(el);
-    });
+    // Wait for preloader to finish before observing
+    function startObserving() {
+      document.querySelectorAll('[data-animate]').forEach((el) => {
+        observer.observe(el);
+      });
+    }
+
+    // Check if preloader exists
+    const preloader = document.getElementById('preloader');
+    if (preloader) {
+      // Wait for preloader to be removed from DOM
+      const preloaderObserver = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+          mutation.removedNodes.forEach((node) => {
+            if (node.id === 'preloader') {
+              preloaderObserver.disconnect();
+              // Small delay to ensure preloader fade is complete
+              setTimeout(startObserving, 100);
+            }
+          });
+        });
+      });
+
+      preloaderObserver.observe(document.body, { childList: true, subtree: true });
+
+      // Fallback: start observing after 3 seconds even if preloader doesn't remove
+      setTimeout(startObserving, 3000);
+    } else {
+      // No preloader, start immediately
+      startObserving();
+    }
   })();
 </script>

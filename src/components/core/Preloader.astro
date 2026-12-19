@@ -83,75 +83,71 @@
   /**
    * Preloader Controller
    * ─────────────────────────────────────────────────────────
-   * Simulates progress based on actual resource loading.
-   * Minimum display time ensures the animation is visible.
-   * Exits by revealing the page transition system.
+   * Simple, robust preloader that counts to 100 and fades out.
    */
   (function initPreloader() {
     const preloader = document.getElementById('preloader');
     const counter = document.getElementById('preloader-counter');
     const bar = document.getElementById('preloader-bar');
-    if (!preloader || !counter || !bar) return;
+    
+    if (!preloader || !counter || !bar) {
+      console.error('Preloader elements not found');
+      return;
+    }
 
-    const MIN_DISPLAY_TIME = 800; // ms — minimum time preloader shows
-    const startTime = Date.now();
+    console.log('Preloader initialized');
+
     let progress = 0;
-    let targetProgress = 0;
+    const startTime = Date.now();
+    const MIN_DISPLAY_TIME = 800;
 
-    // Simulate progress based on actual page load events
-    function updateTarget(value) {
-      targetProgress = Math.max(targetProgress, Math.min(value, 100));
-    }
-
-    // Browser loading events
-    if (document.readyState === 'complete') {
-      updateTarget(90);
-    } else {
-      window.addEventListener('load', () => updateTarget(90));
-    }
-
-    // Simulated incremental progress
-    function tick() {
-      if (progress < targetProgress) {
-        // Ease toward target
-        progress += (targetProgress - progress) * 0.1;
-        progress = Math.min(progress, targetProgress);
-      } else if (targetProgress >= 90 && progress < 100) {
-        // Once page is loaded, finish up
-        progress += 2;
-      }
-
+    function updateDisplay() {
       const displayProgress = Math.round(progress);
       counter.textContent = displayProgress;
       bar.style.width = `${displayProgress}%`;
-
-      if (progress < 100) {
-        requestAnimationFrame(tick);
-      } else {
-        // Ensure minimum display time
-        const elapsed = Date.now() - startTime;
-        const remaining = Math.max(0, MIN_DISPLAY_TIME - elapsed);
-
-        setTimeout(exitPreloader, remaining);
-      }
     }
 
     function exitPreloader() {
+      console.log('Exiting preloader');
       preloader.classList.add('preloader--done');
-
-      // Remove from DOM after transition
+      
       setTimeout(() => {
+        console.log('Removing preloader from DOM');
         preloader.remove();
       }, 700);
     }
 
-    // Start the animation
-    requestAnimationFrame(tick);
+    function animate() {
+      // Simple linear progression
+      if (progress < 100) {
+        progress += 2; // Increment by 2 each frame
+        if (progress > 100) progress = 100;
+        
+        updateDisplay();
+        
+        if (progress < 100) {
+          requestAnimationFrame(animate);
+        } else {
+          // Reached 100, wait for minimum display time
+          const elapsed = Date.now() - startTime;
+          const remaining = Math.max(0, MIN_DISPLAY_TIME - elapsed);
+          
+          console.log(`Preloader reached 100, waiting ${remaining}ms`);
+          setTimeout(exitPreloader, remaining);
+        }
+      }
+    }
 
-    // Safety: force exit after 5 seconds regardless
+    // Start animation
+    requestAnimationFrame(animate);
+
+    // Safety timeout: force exit after 5 seconds
     setTimeout(() => {
-      if (!preloader.classList.contains('preloader--done')) {
-        updateTarget(100);
+      if (preloader && !preloader.classList.contains('preloader--done')) {
+        console.log('Safety timeout: forcing preloader exit');
+        progress = 100;
+        updateDisplay();
+        exitPreloader();
       }
     }, 5000);
   })();

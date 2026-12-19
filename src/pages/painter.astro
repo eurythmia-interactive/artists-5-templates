@@ -19,6 +19,7 @@ import '@styles/themes/painter.css';
 
 import HeroSplit from '@modules/HeroSplit.astro';
 import GalleryMasonry from '@modules/GalleryMasonry.astro';
+import VideoPlayer from '@modules/VideoPlayer.astro';
 import ContentEditorial from '@modules/ContentEditorial.astro';
 import ContentAlternate from '@modules/ContentAlternate.astro';
 import ContentManifesto from '@modules/ContentManifesto.astro';
@@ -71,6 +72,7 @@ const process = [
   ogImage="https://picsum.photos/seed/painter-og/1200/630"
   navLinks={[
     { label: 'Gallery', href: '#gallery' },
+    { label: 'Creation', href: '#creation' },
     { label: 'About', href: '#about' },
     { label: 'Process', href: '#process' },
     { label: 'Contact', href: '#contact' },
@@ -97,6 +99,28 @@ const process = [
       gap="normal"
       caption={true}
     />
+  </section>
+
+  <!-- ═══ PROCESS: Time-lapse creation ═══ -->
+  <section id="creation" class="process-section" data-animate="fade-in">
+    <div class="process-section__inner">
+      <p class="process-section__overline">The Process</p>
+      <h2 class="process-section__title">The Patience of Creation</h2>
+      <p class="process-section__intro">Each painting unfolds over months. Layer upon layer of translucent glaze builds depth. Watch the journey from blank canvas to finished work.</p>
+      
+      <VideoPlayer
+        src={{
+          mp4: '/videos/elara-voss/video.mp4',
+          webm: '/videos/elara-voss/video.webm'
+        }}
+        poster="/videos/elara-voss/poster.webp"
+        alt="Time-lapse of Elara Voss creating an oil painting"
+        autoplay={false}
+        muted={false}
+        loop={false}
+        aspectRatio="4:3"
+      />
+    </div>
   </section>
 
   <!-- ═══ ABOUT: Editorial text ═══ -->

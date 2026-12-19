@@ -18,6 +18,7 @@ import ArtistTemplateLayout from '@layouts/ArtistTemplateLayout.astro';
 import '@styles/themes/musician.css';
 
 import HeroMedia from '@modules/HeroMedia.astro';
+import VideoPlayer from '@modules/VideoPlayer.astro';
 import UtilityPlayer from '@modules/UtilityPlayer.astro';
 import GalleryScroll from '@modules/GalleryScroll.astro';
 import ContentManifesto from '@modules/ContentManifesto.astro';
@@ -67,7 +68,9 @@ const process = [
   description="Electronic music producer and sound designer. Dark, rhythmic, audio-focused."
   ogImage="https://picsum.photos/seed/sonic-og/1200/630"
   navLinks={[
+    { label: 'Studio', href: '#studio' },
     { label: 'Music', href: '#music' },
+    { label: 'Works', href: '#works' },
     { label: 'Process', href: '#process' },
     { label: 'Contact', href: '#contact' },
   ]}
@@ -84,6 +87,29 @@ const process = [
     overlay={true}
     variant="bottom-left"
   />
+
+  <!-- ═══ STUDIO SESSION: Video introduction ═══ -->
+  <section id="studio" class="studio-section" data-animate="fade-in">
+    <div class="studio-section__inner">
+      <p class="studio-section__overline">The Process</p>
+      <h2 class="studio-section__title">Where Sound Becomes Architecture</h2>
+      
+      <VideoPlayer
+        src={{
+          mp4: '/videos/kael-void/video.mp4',
+          webm: '/videos/kael-void/video.webm'
+        }}
+        poster="/videos/kael-void/poster.webp"
+        alt="Kael Void in the studio, creating electronic music"
+        autoplay={true}
+        muted={true}
+        loop={true}
+        aspectRatio="21:9"
+      />
+      
+      <p class="studio-section__caption">Every track begins in the dark. Layers of synthesis, rhythm, and texture built in the quiet hours.</p>
+    </div>
+  </section>
 
   <!-- ═══ FEATURED TRACK ═══ -->
   <section id="music" style="padding: var(--space-10) var(--gutter); max-width: var(--content-narrow); margin: 0 auto;">
@@ -105,7 +131,7 @@ const process = [
   </section>
 
   <!-- ═══ SELECTED WORKS: Horizontal scroll ═══ -->
-  <section data-animate="fade-in">
+  <section id="works" data-animate="fade-in">
     <GalleryScroll
       items={tracks}
       itemWidth="55vw"

@@ -1,0 +1,752 @@
+---
+/**
+ * Video Player - Vanilla JS Port
+ * 
+ * High-performance video player with:
+ * - Lazy loading via IntersectionObserver
+ * - Mobile optimization (iOS Safari, Android)
+ * - Analytics tracking
+ * - Error handling with retry
+ * - Accessibility (WCAG AA compliant)
+ * - Respects prefers-reduced-motion
+ * 
+ * Ported from labxr-video-player (React) to vanilla JS
+ * Original: https://github.com/yourusername/labxr-video-player
+ */
+
+interface Props {
+  /** Video source URLs */
+  src: {
+    mp4: string;
+    webm?: string;
+  };
+  /** Poster image shown before video loads */
+  poster: string;
+  /** Accessible description */
+  alt: string;
+  /** Autoplay on desktop (default: true) */
+  autoplay?: boolean;
+  /** Start muted (default: true) */
+  muted?: boolean;
+  /** Loop video (default: false) */
+  loop?: boolean;
+  /** Show native browser controls (default: false) */
+  controls?: boolean;
+  /** Aspect ratio (default: '16:9') */
+  aspectRatio?: '16:9' | '4:3' | '1:1' | '21:9';
+  /** Force immediate loading (bypasses lazy loading) */
+  forceLoad?: boolean;
+  /** Custom analytics callback */
+  onAnalyticsEvent?: string;
+}
+
+const {
+  src,
+  poster,
+  alt,
+  autoplay = true,
+  muted = true,
+  loop = false,
+  controls = false,
+  aspectRatio = '16:9',
+  forceLoad = false,
+  onAnalyticsEvent,
+} = Astro.props;
+
+// Generate unique ID for this instance
+const playerId = `video-player-${Math.random().toString(36).slice(2, 9)}`;
+
+// Aspect ratio classes
+const aspectRatioClasses = {
+  '16:9': 'video-player--16-9',
+  '4:3': 'video-player--4-3',
+  '1:1': 'video-player--1-1',
+  '21:9': 'video-player--21-9',
+};
+---
+
+<div 
+  class={`video-player ${aspectRatioClasses[aspectRatio]}`}
+  id={playerId}
+  data-autoplay={autoplay}
+  data-muted={muted}
+  data-loop={loop}
+  data-controls={controls}
+  data-src-mp4={src.mp4}
+  data-src-webm={src.webm || ''}
+  data-poster={poster}
+  data-alt={alt}
+  data-force-load={forceLoad}
+  data-analytics-callback={onAnalyticsEvent || ''}
+>
+  <!-- Poster image - shown until video loads -->
+  <img 
+    class="video-player__poster"
+    src={poster}
+    alt={alt}
+    loading="lazy"
+  />
+
+  <!-- Video element -->
+  <video
+    class="video-player__video"
+    poster={poster}
+    muted={muted}
+    loop={loop}
+    playsinline
+    webkit-playsinline
+    x5-playsinline
+    x5-video-player-type="h5"
+    controls={controls}
+    preload="metadata"
+    aria-label={alt}
+  >
+    {src.webm && <source src={src.webm} type="video/webm" />}
+    <source src={src.mp4} type="video/mp4" />
+  </video>
+
+  <!-- Loading indicator -->
+  <div class="video-player__loading">
+    <svg class="video-player__spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10" stroke-opacity="0.25" />
+      <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round" />
+    </svg>
+  </div>
+
+  <!-- Error state -->
+  <div class="video-player__error">
+    <svg class="video-player__error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" y1="8" x2="12" y2="12" />
+      <line x1="12" y1="16" x2="12.01" y2="16" />
+    </svg>
+    <p class="video-player__error-message">Video unavailable</p>
+    <button class="video-player__retry-btn">Retry</button>
+  </div>
+
+  <!-- Mobile play button overlay -->
+  <button class="video-player__mobile-play" aria-label="Play video">
+    <div class="video-player__play-circle">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <polygon points="5,3 19,12 5,21" />
+      </svg>
+    </div>
+    <p class="video-player__play-text">Tap to play</p>
+  </button>
+
+  <!-- Desktop controls overlay -->
+  <div class="video-player__controls">
+    <button class="video-player__control-btn video-player__play-pause" aria-label="Play">
+      <svg class="video-player__icon-play" viewBox="0 0 24 24" fill="currentColor">
+        <polygon points="5,3 19,12 5,21" />
+      </svg>
+      <svg class="video-player__icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
+        <rect x="6" y="4" width="4" height="16" />
+        <rect x="14" y="4" width="4" height="16" />
+      </svg>
+    </button>
+
+    <button class="video-player__control-btn video-player__mute-toggle" aria-label="Mute">
+      <svg class="video-player__icon-volume" viewBox="0 0 24 24" fill="currentColor">
+        <polygon points="11,5 6,9 2,9 2,15 6,15 11,19" />
+        <path d="M15.54,8.46a5,5,0,0,1,0,7.07" fill="none" stroke="currentColor" stroke-width="2" />
+        <path d="M19.07,4.93a10,10,0,0,1,0,14.14" fill="none" stroke="currentColor" stroke-width="2" />
+      </svg>
+      <svg class="video-player__icon-muted" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
+        <polygon points="11,5 6,9 2,9 2,15 6,15 11,19" />
+        <line x1="23" y1="9" x2="17" y2="15" stroke="currentColor" stroke-width="2" />
+        <line x1="17" y1="9" x2="23" y2="15" stroke="currentColor" stroke-width="2" />
+      </svg>
+    </button>
+  </div>
+</div>
+
+<style>
+  /* ─── BASE CONTAINER ─── */
+  .video-player {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-soft);
+    background: var(--color-bg-primary);
+  }
+
+  /* Aspect ratio variants */
+  .video-player--16-9 { aspect-ratio: 16 / 9; }
+  .video-player--4-3 { aspect-ratio: 4 / 3; }
+  .video-player--1-1 { aspect-ratio: 1 / 1; }
+  .video-player--21-9 { aspect-ratio: 21 / 9; }
+
+  /* ─── POSTER IMAGE ─── */
+  .video-player__poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+    transition: opacity var(--duration-normal) var(--ease-primary);
+  }
+
+  .video-player--loaded .video-player__poster {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ─── VIDEO ELEMENT ─── */
+  .video-player__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity var(--duration-normal) var(--ease-primary);
+    z-index: 2;
+  }
+
+  .video-player--loaded .video-player__video {
+    opacity: 1;
+  }
+
+  /* ─── LOADING INDICATOR ─── */
+  .video-player__loading {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--ease-primary);
+  }
+
+  .video-player--loading .video-player__loading {
+    opacity: 1;
+  }
+
+  .video-player__spinner {
+    width: 48px;
+    height: 48px;
+    color: var(--color-text-primary);
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* ─── ERROR STATE ─── */
+  .video-player__error {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.8);
+    padding: var(--space-4);
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--ease-primary);
+  }
+
+  .video-player--error .video-player__error {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .video-player__error-icon {
+    width: 32px;
+    height: 32px;
+    color: #f87171;
+    margin-bottom: var(--space-2);
+  }
+
+  .video-player__error-message {
+    font-size: var(--text-sm);
+    color: var(--color-text-primary);
+    margin-bottom: var(--space-3);
+  }
+
+  .video-player__retry-btn {
+    padding: var(--space-2) var(--space-6);
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    border-radius: var(--radius-soft);
+    color: var(--color-text-primary);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-primary);
+  }
+
+  .video-player__retry-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  .video-player__retry-btn:active {
+    background: rgba(255, 255, 255, 0.4);
+  }
+
+  /* ─── MOBILE PLAY BUTTON ─── */
+  .video-player__mobile-play {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.3);
+    border: none;
+    cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-primary);
+  }
+
+  .video-player__mobile-play:active {
+    background: rgba(0, 0, 0, 0.5);
+  }
+
+  .video-player--playing .video-player__mobile-play,
+  .video-player--loaded:not(.video-player--mobile) .video-player__mobile-play {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .video-player__play-circle {
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    backdrop-filter: blur(8px);
+    transition: transform var(--duration-fast) var(--ease-primary);
+  }
+
+  .video-player__play-circle:active {
+    transform: scale(0.95);
+  }
+
+  .video-player__play-circle svg {
+    width: 40px;
+    height: 40px;
+    color: var(--color-bg-primary);
+  }
+
+  .video-player__play-text {
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  /* ─── DESKTOP CONTROLS ─── */
+  .video-player__controls {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-4);
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 100%);
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-primary);
+  }
+
+  .video-player:hover .video-player__controls,
+  .video-player--controls-visible .video-player__controls,
+  .video-player:not(.video-player--playing) .video-player__controls {
+    opacity: 1;
+  }
+
+  .video-player__control-btn {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    border-radius: 50%;
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-primary);
+  }
+
+  .video-player__control-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .video-player__control-btn svg {
+    width: 20px;
+    height: 20px;
+    color: var(--color-text-primary);
+  }
+
+  /* ─── MOBILE DETECTION ─── */
+  @media (max-width: 767px) {
+    .video-player--mobile .video-player__controls {
+      display: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .video-player__mobile-play {
+      display: none;
+    }
+  }
+
+  /* ─── REDUCED MOTION ─── */
+  @media (prefers-reduced-motion: reduce) {
+    .video-player__spinner {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  /**
+   * Video Player Controller
+   * Vanilla JS implementation with all the smart logic from the React version
+   */
+  (function initVideoPlayers() {
+    // Analytics tracking
+    const VideoAnalyticsEvents = {
+      PLAY: 'video_play',
+      PAUSE: 'video_pause',
+      ERROR: 'video_error',
+      LOADED: 'video_loaded',
+    };
+
+    function trackEvent(playerId, event, properties) {
+      const player = document.getElementById(playerId);
+      if (!player) return;
+
+      const callbackName = player.dataset.analyticsCallback;
+      if (callbackName && typeof window[callbackName] === 'function') {
+        window[callbackName](event, properties);
+      }
+    }
+
+    // Device detection
+    function isMobile() {
+      return window.innerWidth < 768;
+    }
+
+    function prefersReducedMotion() {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    // Initialize each video player
+    document.querySelectorAll('.video-player').forEach((player) => {
+      const playerId = player.id;
+      const video = player.querySelector('.video-player__video');
+      const poster = player.querySelector('.video-player__poster');
+      const loading = player.querySelector('.video-player__loading');
+      const error = player.querySelector('.video-player__error');
+      const errorMessage = player.querySelector('.video-player__error-message');
+      const retryBtn = player.querySelector('.video-player__retry-btn');
+      const mobilePlay = player.querySelector('.video-player__mobile-play');
+      const playPauseBtn = player.querySelector('.video-player__play-pause');
+      const muteToggle = player.querySelector('.video-player__mute-toggle');
+      const iconPlay = player.querySelector('.video-player__icon-play');
+      const iconPause = player.querySelector('.video-player__icon-pause');
+      const iconVolume = player.querySelector('.video-player__icon-volume');
+      const iconMuted = player.querySelector('.video-player__icon-muted');
+
+      if (!video) return;
+
+      // State
+      let isLoaded = false;
+      let isPlaying = false;
+      let isMuted = player.dataset.muted === 'true';
+      let isAttemptingPlay = false;
+      let hasIntersected = false;
+
+      // Config
+      const shouldAutoplay = !isMobile() && !prefersReducedMotion() && player.dataset.autoplay === 'true';
+      const forceLoad = player.dataset.forceLoad === 'true';
+      const srcMp4 = player.dataset.srcMp4;
+      const srcWebm = player.dataset.srcWebm;
+
+      // Update UI functions
+      function updatePlayPauseIcons() {
+        if (isPlaying) {
+          iconPlay.style.display = 'none';
+          iconPause.style.display = '';
+          playPauseBtn.setAttribute('aria-label', 'Pause');
+        } else {
+          iconPlay.style.display = '';
+          iconPause.style.display = 'none';
+          playPauseBtn.setAttribute('aria-label', 'Play');
+        }
+      }
+
+      function updateMuteIcons() {
+        if (isMuted) {
+          iconVolume.style.display = 'none';
+          iconMuted.style.display = '';
+          muteToggle.setAttribute('aria-label', 'Unmute');
+        } else {
+          iconVolume.style.display = '';
+          iconMuted.style.display = 'none';
+          muteToggle.setAttribute('aria-label', 'Mute');
+        }
+      }
+
+      function setLoading(loading_state) {
+        player.classList.toggle('video-player--loading', loading_state);
+      }
+
+      function setError(hasError, message = 'Video unavailable') {
+        player.classList.toggle('video-player--error', hasError);
+        if (hasError) {
+          errorMessage.textContent = message;
+        }
+      }
+
+      // Load video
+      function loadVideo() {
+        if (isLoaded) return;
+
+        video.src = srcMp4;
+        video.load();
+        isLoaded = true;
+        player.classList.add('video-player--loaded');
+
+        trackEvent(playerId, VideoAnalyticsEvents.LOADED, { video: player.dataset.alt });
+      }
+
+      // Play video
+      async function playVideo() {
+        if (!video.src || video.src === '' || video.src === window.location.href) {
+          video.src = srcMp4;
+          video.load();
+          isLoaded = true;
+          player.classList.add('video-player--loaded');
+        }
+
+        isAttemptingPlay = true;
+        setLoading(true);
+        setError(false);
+
+        try {
+          await video.play();
+          isPlaying = true;
+          setLoading(false);
+          isAttemptingPlay = false;
+          player.classList.add('video-player--playing');
+          updatePlayPauseIcons();
+          trackEvent(playerId, VideoAnalyticsEvents.PLAY, { video: player.dataset.alt });
+        } catch (error) {
+          console.error('Video playback failed:', error);
+          
+          if (video.readyState < 3) {
+            setTimeout(() => {
+              if (isAttemptingPlay && !isPlaying) {
+                video.play().catch((retryError) => {
+                  console.error('Retry playback failed:', retryError);
+                  setError(true, 'Tap to retry playback');
+                  setLoading(false);
+                  isAttemptingPlay = false;
+                });
+              }
+            }, 500);
+          } else {
+            setError(true, 'Tap to retry playback');
+            setLoading(false);
+            isAttemptingPlay = false;
+          }
+        }
+      }
+
+      // Pause video
+      function pauseVideo() {
+        video.pause();
+        isPlaying = false;
+        player.classList.remove('video-player--playing');
+        updatePlayPauseIcons();
+        trackEvent(playerId, VideoAnalyticsEvents.PAUSE, { video: player.dataset.alt });
+      }
+
+      // Toggle play/pause
+      function togglePlayPause() {
+        if (isPlaying) {
+          pauseVideo();
+        } else {
+          playVideo();
+        }
+      }
+
+      // Toggle mute
+      function toggleMute() {
+        isMuted = !isMuted;
+        video.muted = isMuted;
+        updateMuteIcons();
+      }
+
+      // Retry playback
+      function retryPlayback() {
+        setError(false);
+        setLoading(true);
+        isAttemptingPlay = true;
+
+        video.src = srcMp4;
+        video.load();
+
+        video.play().catch((error) => {
+          console.error('Retry playback failed:', error);
+          setError(true, 'Still failing. Please check your connection.');
+          setLoading(false);
+          isAttemptingPlay = false;
+        });
+      }
+
+      // Event listeners
+      video.addEventListener('play', () => {
+        isPlaying = true;
+        setLoading(false);
+        isAttemptingPlay = false;
+        player.classList.add('video-player--playing');
+        updatePlayPauseIcons();
+        trackEvent(playerId, VideoAnalyticsEvents.PLAY, { video: player.dataset.alt });
+      });
+
+      video.addEventListener('pause', () => {
+        isPlaying = false;
+        player.classList.remove('video-player--playing');
+        updatePlayPauseIcons();
+        trackEvent(playerId, VideoAnalyticsEvents.PAUSE, { video: player.dataset.alt });
+      });
+
+      video.addEventListener('waiting', () => {
+        setLoading(true);
+      });
+
+      video.addEventListener('canplay', () => {
+        setLoading(false);
+        if (isAttemptingPlay) {
+          video.play().catch((error) => {
+            console.error('Play after canplay failed:', error);
+            setError(true, 'Playback failed. Please try again.');
+            setLoading(false);
+            isAttemptingPlay = false;
+          });
+        }
+      });
+
+      video.addEventListener('error', (e) => {
+        console.error('Video error:', e);
+        const videoEl = e.target;
+        let msg = 'Video unavailable';
+        
+        if (videoEl.error) {
+          switch (videoEl.error.code) {
+            case MediaError.MEDIA_ERR_ABORTED:
+              msg = 'Playback aborted';
+              break;
+            case MediaError.MEDIA_ERR_NETWORK:
+              msg = 'Network error. Check your connection.';
+              break;
+            case MediaError.MEDIA_ERR_DECODE:
+              msg = 'Video format not supported';
+              break;
+            case MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED:
+              msg = 'Video source not found';
+              break;
+          }
+        }
+        
+        setError(true, msg);
+        setLoading(false);
+        isAttemptingPlay = false;
+        trackEvent(playerId, VideoAnalyticsEvents.ERROR, { video: player.dataset.alt, error: msg });
+      });
+
+      // Button event listeners
+      mobilePlay?.addEventListener('click', playVideo);
+      playPauseBtn?.addEventListener('click', togglePlayPause);
+      muteToggle?.addEventListener('click', toggleMute);
+      retryBtn?.addEventListener('click', retryPlayback);
+
+      // Click on video to play/pause (desktop only)
+      if (!isMobile()) {
+        video.addEventListener('click', () => {
+          if (!isPlaying) {
+            playVideo();
+          }
+        });
+      }
+
+      // Show/hide controls on hover (desktop)
+      if (!isMobile()) {
+        player.addEventListener('mouseenter', () => {
+          player.classList.add('video-player--controls-visible');
+        });
+
+        player.addEventListener('mouseleave', () => {
+          player.classList.remove('video-player--controls-visible');
+        });
+      }
+
+      // Mark as mobile for CSS
+      if (isMobile()) {
+        player.classList.add('video-player--mobile');
+      }
+
+      // Intersection Observer for lazy loading
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              hasIntersected = true;
+              
+              if (forceLoad || hasIntersected) {
+                loadVideo();
+              }
+
+              // Autoplay on desktop when visible
+              if (shouldAutoplay && entry.isIntersecting && !isPlaying) {
+                playVideo();
+              }
+            } else if (isPlaying) {
+              // Pause when leaving viewport
+              pauseVideo();
+            }
+          });
+        },
+        { threshold: 0.25 }
+      );
+
+      observer.observe(player);
+
+      // Force load if requested
+      if (forceLoad) {
+        loadVideo();
+      }
+
+      // Cleanup on page unload
+      window.addEventListener('beforeunload', () => {
+        if (video) {
+          video.pause();
+          video.removeAttribute('src');
+          video.load();
+        }
+      });
+
+      // Initialize icons
+      updateMuteIcons();
+      updatePlayPauseIcons();
+    });
+  })();
+</script>

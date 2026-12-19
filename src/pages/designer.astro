@@ -19,6 +19,7 @@ import '@styles/themes/designer.css';
 
 import HeroType from '@modules/HeroType.astro';
 import GalleryMasonry from '@modules/GalleryMasonry.astro';
+import VideoPlayer from '@modules/VideoPlayer.astro';
 import ContentManifesto from '@modules/ContentManifesto.astro';
 import ContentEditorial from '@modules/ContentEditorial.astro';
 import ContentAlternate from '@modules/ContentAlternate.astro';
@@ -71,6 +72,7 @@ const caseStudies = [
   ogImage="https://picsum.photos/seed/designer-og/1200/630"
   navLinks={[
     { label: 'Work', href: '#work' },
+    { label: 'System', href: '#system' },
     { label: 'About', href: '#about' },
     { label: 'Contact', href: '#contact' },
   ]}
@@ -100,6 +102,29 @@ const caseStudies = [
     size="hero"
     align="center"
   />
+
+  <!-- ═══ SYSTEM: Grid in motion ═══ -->
+  <section id="system" class="system-section" data-animate="fade-in">
+    <div class="system-section__inner">
+      <p class="system-section__overline">The System</p>
+      <h2 class="system-section__title">The Grid in Motion</h2>
+      
+      <VideoPlayer
+        src={{
+          mp4: '/videos/yuki-tanaka/video.mp4',
+          webm: '/videos/yuki-tanaka/video.webm'
+        }}
+        poster="/videos/yuki-tanaka/poster.webp"
+        alt="Geometric animation demonstrating design system principles"
+        autoplay={true}
+        muted={true}
+        loop={true}
+        aspectRatio="1:1"
+      />
+      
+      <p class="system-section__caption">Every element serves the content. Nothing is decorative. The grid is the story. The story is the grid.</p>
+    </div>
+  </section>
 
   <!-- ═══ ABOUT: Design philosophy ═══ -->
   <section id="about">

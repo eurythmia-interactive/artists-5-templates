@@ -1,0 +1,132 @@
+---
+import VideoPlayer from '../components/modules/VideoPlayer.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// Local video files
+const localVideo = {
+  src: {
+    mp4: '/videos/test-video.mp4',
+    webm: '/videos/test-video.webm',
+  },
+  poster: '/videos/test-video-poster.webp',
+  alt: 'Test video - Local file',
+  autoplay: false,
+  muted: true,
+  loop: false,
+  aspectRatio: '16:9' as const,
+};
+---
+
+<BaseLayout title="Local Video Test">
+  <main class="test-container">
+    <header class="test-header">
+      <h1>Local Video Test</h1>
+      <p>Testing video player with local files from /public/videos/</p>
+    </header>
+
+    <section class="test-section">
+      <h2>Video Player with Local Files</h2>
+      <p>This should work without any CORS issues.</p>
+      
+      <VideoPlayer 
+        src={localVideo.src}
+        poster={localVideo.poster}
+        alt={localVideo.alt}
+        autoplay={localVideo.autoplay}
+        muted={localVideo.muted}
+        loop={localVideo.loop}
+        aspectRatio={localVideo.aspectRatio}
+      />
+    </section>
+
+    <section class="test-section">
+      <h2>File Information</h2>
+      <div class="file-info">
+        <p><strong>MP4:</strong> <code>/videos/test-video.mp4</code> (1.3 MB)</p>
+        <p><strong>WebM:</strong> <code>/videos/test-video.webm</code> (255 KB)</p>
+        <p><strong>Poster:</strong> <code>/videos/test-video-poster.webp</code> (16 KB)</p>
+        <p><strong>Thumbnail:</strong> <code>/videos/test-video-thumb.webp</code> (5.5 KB)</p>
+      </div>
+    </section>
+
+    <section class="test-section">
+      <h2>Test Controls</h2>
+      <ul class="test-list">
+        <li>✅ Click play button to start video</li>
+        <li>✅ Video should load from local files (no CORS errors)</li>
+        <li>✅ Poster image should show before playback</li>
+        <li>✅ Controls should work (play/pause, mute)</li>
+        <li>✅ Check browser console for any errors</li>
+      </ul>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .test-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-8);
+  }
+
+  .test-header {
+    margin-bottom: var(--space-8);
+  }
+
+  .test-header h1 {
+    font-size: var(--text-4xl);
+    font-weight: var(--weight-bold);
+    margin-bottom: var(--space-4);
+  }
+
+  .test-header p {
+    font-size: var(--text-lg);
+    color: var(--color-text-secondary);
+  }
+
+  .test-section {
+    margin-bottom: var(--space-12);
+  }
+
+  .test-section h2 {
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-semibold);
+    margin-bottom: var(--space-4);
+  }
+
+  .test-section p {
+    font-size: var(--text-base);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-6);
+  }
+
+  .file-info {
+    background: var(--color-bg-secondary);
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .file-info p {
+    margin-bottom: var(--space-3);
+    color: var(--color-text-primary);
+  }
+
+  .file-info code {
+    background: var(--color-bg-primary);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+  }
+
+  .test-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .test-list li {
+    padding: var(--space-3) 0;
+    font-size: var(--text-base);
+    color: var(--color-text-primary);
+  }
+</style>

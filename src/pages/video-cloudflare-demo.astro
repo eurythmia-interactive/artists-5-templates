@@ -1,0 +1,505 @@
+---
+/**
+ * Video Player Demo - Cloudflare R2 Integration
+ * 
+ * This page demonstrates how to use videos hosted on Cloudflare R2.
+ * Replace the placeholder URLs with your actual R2 bucket URLs.
+ * 
+ * See CLOUDFLARE-R2-INTEGRATION.md for detailed setup instructions.
+ */
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import VideoPlayer from '../components/modules/VideoPlayer.astro';
+
+// ============================================================================
+// CONFIGURATION
+// ============================================================================
+
+// Option 1: Using environment variable (recommended for production)
+// const R2_BASE_URL = import.meta.env.PUBLIC_R2_BASE_URL;
+
+// Option 2: Hardcoded URL (for testing - replace with your R2 bucket URL)
+const R2_BASE_URL = 'https://pub-xxxxx.r2.dev/your-bucket-name';
+
+// ============================================================================
+// VIDEO CONFIGURATIONS
+// ============================================================================
+
+/**
+ * Example 1: Hero Video (Autoplay, Muted, Looping)
+ * Perfect for background videos or hero sections
+ */
+const heroVideo = {
+  src: {
+    mp4: `${R2_BASE_URL}/videos/hero/hero-video.mp4`,
+    webm: `${R2_BASE_URL}/videos/hero/hero-video.webm`,
+  },
+  poster: `${R2_BASE_URL}/videos/hero/hero-poster.webp`,
+  alt: 'Hero background video showcasing the artist work',
+  autoplay: true,
+  muted: true,
+  loop: true,
+  aspectRatio: '16:9' as const,
+};
+
+/**
+ * Example 2: Portfolio Video (Manual Play, With Sound)
+ * For portfolio pieces where users want to control playback
+ */
+const portfolioVideo = {
+  src: {
+    mp4: `${R2_BASE_URL}/videos/portfolio/portfolio-piece-1.mp4`,
+    webm: `${R2_BASE_URL}/videos/portfolio/portfolio-piece-1.webm`,
+  },
+  poster: `${R2_BASE_URL}/videos/portfolio/portfolio-piece-1-poster.webp`,
+  alt: 'Portfolio piece demonstrating motion design',
+  autoplay: false,
+  muted: false,
+  loop: false,
+  aspectRatio: '16:9' as const,
+};
+
+/**
+ * Example 3: Square Format Video (Instagram-style)
+ * Perfect for social media content or square layouts
+ */
+const squareVideo = {
+  src: {
+    mp4: `${R2_BASE_URL}/videos/social/instagram-reel.mp4`,
+    webm: `${R2_BASE_URL}/videos/social/instagram-reel.webm`,
+  },
+  poster: `${R2_BASE_URL}/videos/social/instagram-reel-poster.webp`,
+  alt: 'Square format video for social media',
+  autoplay: true,
+  muted: true,
+  loop: true,
+  aspectRatio: '1:1' as const,
+};
+
+/**
+ * Example 4: Widescreen Cinematic Video
+ * For cinematic content or film reels
+ */
+const cinematicVideo = {
+  src: {
+    mp4: `${R2_BASE_URL}/videos/film/film-reel.mp4`,
+    webm: `${R2_BASE_URL}/videos/film/film-reel.webm`,
+  },
+  poster: `${R2_BASE_URL}/videos/film/film-reel-poster.webp`,
+  alt: 'Cinematic film reel in 21:9 aspect ratio',
+  autoplay: false,
+  muted: false,
+  loop: false,
+  aspectRatio: '21:9' as const,
+};
+
+/**
+ * Example 5: Force Load Video
+ * Bypasses lazy loading for critical above-the-fold videos
+ */
+const criticalVideo = {
+  src: {
+    mp4: `${R2_BASE_URL}/videos/critical/above-fold.mp4`,
+    webm: `${R2_BASE_URL}/videos/critical/above-fold.webm`,
+  },
+  poster: `${R2_BASE_URL}/videos/critical/above-fold-poster.webp`,
+  alt: 'Critical video that loads immediately',
+  autoplay: false,
+  muted: true,
+  loop: false,
+  aspectRatio: '16:9' as const,
+  forceLoad: true,
+};
+
+// Analytics callback (optional)
+const analyticsCallback = 'handleVideoAnalytics';
+---
+
+<BaseLayout title="Video Player - Cloudflare R2 Demo">
+  <main class="demo-container">
+    <header class="demo-header">
+      <h1>Video Player - Cloudflare R2 Integration</h1>
+      <p>Demonstrating video delivery from Cloudflare R2 storage</p>
+    </header>
+
+    <!-- Configuration Notice -->
+    <section class="config-notice">
+      <h2>⚙️ Configuration</h2>
+      <div class="notice-box">
+        <p><strong>Current R2 Base URL:</strong></p>
+        <code>{R2_BASE_URL}</code>
+        <p class="notice-text">
+          To use your own videos, update the <code>R2_BASE_URL</code> constant in this file 
+          or set the <code>PUBLIC_R2_BASE_URL</code> environment variable.
+        </p>
+        <p class="notice-text">
+          See <a href="/CLOUDFLARE-R2-INTEGRATION.md" target="_blank">CLOUDFLARE-R2-INTEGRATION.md</a> 
+          for detailed setup instructions.
+        </p>
+      </div>
+    </section>
+
+    <!-- Example 1: Hero Video -->
+    <section class="demo-section">
+      <h2>1. Hero Video (Autoplay, Muted, Looping)</h2>
+      <p>Perfect for background videos or hero sections. Autoplays on desktop, muted by default.</p>
+      <VideoPlayer 
+        src={heroVideo.src}
+        poster={heroVideo.poster}
+        alt={heroVideo.alt}
+        autoplay={heroVideo.autoplay}
+        muted={heroVideo.muted}
+        loop={heroVideo.loop}
+        aspectRatio={heroVideo.aspectRatio}
+        onAnalyticsEvent={analyticsCallback}
+      />
+      <div class="code-example">
+        <h3>Configuration:</h3>
+        <pre><code>{`const heroVideo = {
+  src: {
+    mp4: \`\${R2_BASE_URL}/videos/hero/hero-video.mp4\`,
+    webm: \`\${R2_BASE_URL}/videos/hero/hero-video.webm\`,
+  },
+  poster: \`\${R2_BASE_URL}/videos/hero/hero-poster.webp\`,
+  alt: 'Hero background video',
+  autoplay: true,
+  muted: true,
+  loop: true,
+  aspectRatio: '16:9',
+};`}</code></pre>
+      </div>
+    </section>
+
+    <!-- Example 2: Portfolio Video -->
+    <section class="demo-section">
+      <h2>2. Portfolio Video (Manual Play, With Sound)</h2>
+      <p>For portfolio pieces where users want to control playback and hear audio.</p>
+      <VideoPlayer 
+        src={portfolioVideo.src}
+        poster={portfolioVideo.poster}
+        alt={portfolioVideo.alt}
+        autoplay={portfolioVideo.autoplay}
+        muted={portfolioVideo.muted}
+        loop={portfolioVideo.loop}
+        aspectRatio={portfolioVideo.aspectRatio}
+      />
+      <div class="code-example">
+        <h3>Configuration:</h3>
+        <pre><code>{`const portfolioVideo = {
+  src: {
+    mp4: \`\${R2_BASE_URL}/videos/portfolio/portfolio-piece-1.mp4\`,
+    webm: \`\${R2_BASE_URL}/videos/portfolio/portfolio-piece-1.webm\`,
+  },
+  poster: \`\${R2_BASE_URL}/videos/portfolio/portfolio-piece-1-poster.webp\`,
+  alt: 'Portfolio piece',
+  autoplay: false,
+  muted: false,
+  loop: false,
+  aspectRatio: '16:9',
+};`}</code></pre>
+      </div>
+    </section>
+
+    <!-- Example 3: Square Format -->
+    <section class="demo-section">
+      <h2>3. Square Format Video (Instagram-style)</h2>
+      <p>Perfect for social media content or square layouts.</p>
+      <VideoPlayer 
+        src={squareVideo.src}
+        poster={squareVideo.poster}
+        alt={squareVideo.alt}
+        autoplay={squareVideo.autoplay}
+        muted={squareVideo.muted}
+        loop={squareVideo.loop}
+        aspectRatio={squareVideo.aspectRatio}
+      />
+      <div class="code-example">
+        <h3>Configuration:</h3>
+        <pre><code>{`const squareVideo = {
+  src: {
+    mp4: \`\${R2_BASE_URL}/videos/social/instagram-reel.mp4\`,
+    webm: \`\${R2_BASE_URL}/videos/social/instagram-reel.webm\`,
+  },
+  poster: \`\${R2_BASE_URL}/videos/social/instagram-reel-poster.webp\`,
+  alt: 'Square format video',
+  autoplay: true,
+  muted: true,
+  loop: true,
+  aspectRatio: '1:1',
+};`}</code></pre>
+      </div>
+    </section>
+
+    <!-- Example 4: Cinematic Widescreen -->
+    <section class="demo-section">
+      <h2>4. Cinematic Widescreen (21:9)</h2>
+      <p>For cinematic content or film reels in ultra-wide format.</p>
+      <VideoPlayer 
+        src={cinematicVideo.src}
+        poster={cinematicVideo.poster}
+        alt={cinematicVideo.alt}
+        autoplay={cinematicVideo.autoplay}
+        muted={cinematicVideo.muted}
+        loop={cinematicVideo.loop}
+        aspectRatio={cinematicVideo.aspectRatio}
+      />
+      <div class="code-example">
+        <h3>Configuration:</h3>
+        <pre><code>{`const cinematicVideo = {
+  src: {
+    mp4: \`\${R2_BASE_URL}/videos/film/film-reel.mp4\`,
+    webm: \`\${R2_BASE_URL}/videos/film/film-reel.webm\`,
+  },
+  poster: \`\${R2_BASE_URL}/videos/film/film-reel-poster.webp\`,
+  alt: 'Cinematic film reel',
+  autoplay: false,
+  muted: false,
+  loop: false,
+  aspectRatio: '21:9',
+};`}</code></pre>
+      </div>
+    </section>
+
+    <!-- Example 5: Force Load -->
+    <section class="demo-section">
+      <h2>5. Force Load (Critical Video)</h2>
+      <p>Bypasses lazy loading for critical above-the-fold videos. Loads immediately regardless of viewport position.</p>
+      <VideoPlayer 
+        src={criticalVideo.src}
+        poster={criticalVideo.poster}
+        alt={criticalVideo.alt}
+        autoplay={criticalVideo.autoplay}
+        muted={criticalVideo.muted}
+        loop={criticalVideo.loop}
+        aspectRatio={criticalVideo.aspectRatio}
+        forceLoad={criticalVideo.forceLoad}
+      />
+      <div class="code-example">
+        <h3>Configuration:</h3>
+        <pre><code>{`const criticalVideo = {
+  src: {
+    mp4: \`\${R2_BASE_URL}/videos/critical/above-fold.mp4\`,
+    webm: \`\${R2_BASE_URL}/videos/critical/above-fold.webm\`,
+  },
+  poster: \`\${R2_BASE_URL}/videos/critical/above-fold-poster.webp\`,
+  alt: 'Critical video',
+  autoplay: false,
+  muted: true,
+  loop: false,
+  aspectRatio: '16:9',
+  forceLoad: true,  // Bypasses lazy loading
+};`}</code></pre>
+      </div>
+    </section>
+
+    <!-- Best Practices -->
+    <section class="demo-section">
+      <h2>📚 Best Practices</h2>
+      <ul class="best-practices">
+        <li>
+          <strong>Use Environment Variables:</strong> Store your R2 base URL in <code>PUBLIC_R2_BASE_URL</code> 
+          for easy configuration across environments.
+        </li>
+        <li>
+          <strong>Provide Multiple Formats:</strong> Always provide both MP4 and WebM for maximum browser compatibility.
+        </li>
+        <li>
+          <strong>Optimize Videos:</strong> Use FFmpeg with <code>-movflags +faststart</code> for progressive loading.
+        </li>
+        <li>
+          <strong>Use Poster Images:</strong> Always provide poster images for better UX before video loads.
+        </li>
+        <li>
+          <strong>Lazy Loading:</strong> Let the VideoPlayer handle lazy loading automatically. Only use 
+          <code>forceLoad</code> for critical above-the-fold videos.
+        </li>
+        <li>
+          <strong>Autoplay Restrictions:</strong> Mobile browsers block autoplay with sound. Use 
+          <code>muted={true}</code> for autoplay on mobile.
+        </li>
+        <li>
+          <strong>Cache Control:</strong> Set long cache headers (1 year) for videos since they're immutable.
+        </li>
+        <li>
+          <strong>Monitor Usage:</strong> Use the analytics callback to track video engagement.
+        </li>
+      </ul>
+    </section>
+
+    <!-- Features -->
+    <section class="demo-section">
+      <h2>✨ Features</h2>
+      <ul>
+        <li>✅ Cloudflare R2 integration with zero egress fees</li>
+        <li>✅ Lazy loading via IntersectionObserver</li>
+        <li>✅ Mobile optimization (iOS Safari, Android)</li>
+        <li>✅ Analytics tracking (optional)</li>
+        <li>✅ Error handling with retry</li>
+        <li>✅ Accessibility (WCAG AA compliant)</li>
+        <li>✅ Respects prefers-reduced-motion</li>
+        <li>✅ Multiple aspect ratios (16:9, 4:3, 1:1, 21:9)</li>
+        <li>✅ Autoplay on desktop, manual play on mobile</li>
+        <li>✅ Mute/unmute controls</li>
+        <li>✅ Loading states and error messages</li>
+        <li>✅ Global CDN delivery via Cloudflare</li>
+      </ul>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  // Global analytics callback (optional)
+  function handleVideoAnalytics(event: string, properties?: Record<string, unknown>) {
+    console.log('Video Analytics Event:', event, properties);
+    // In production, send to your analytics service:
+    // gtag('event', event, properties);
+    // mixpanel.track(event, properties);
+  }
+
+  // Make it available globally for the video player
+  (window as any).handleVideoAnalytics = handleVideoAnalytics;
+</script>
+
+<style>
+  .demo-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-8);
+  }
+
+  .demo-header {
+    margin-bottom: var(--space-8);
+    text-align: center;
+  }
+
+  .demo-header h1 {
+    font-size: var(--text-4xl);
+    font-weight: var(--weight-bold);
+    margin-bottom: var(--space-4);
+  }
+
+  .demo-header p {
+    font-size: var(--text-lg);
+    color: var(--color-text-secondary);
+  }
+
+  /* Configuration Notice */
+  .config-notice {
+    margin-bottom: var(--space-10);
+  }
+
+  .config-notice h2 {
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-semibold);
+    margin-bottom: var(--space-4);
+  }
+
+  .notice-box {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+  }
+
+  .notice-box code {
+    display: block;
+    background: var(--color-bg-primary);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    margin: var(--space-3) 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    word-break: break-all;
+  }
+
+  .notice-text {
+    margin-top: var(--space-4);
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  .notice-text a {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+
+  /* Demo Sections */
+  .demo-section {
+    margin-bottom: var(--space-12);
+  }
+
+  .demo-section h2 {
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-semibold);
+    margin-bottom: var(--space-4);
+  }
+
+  .demo-section p {
+    font-size: var(--text-base);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-6);
+  }
+
+  /* Code Examples */
+  .code-example {
+    margin-top: var(--space-6);
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+  }
+
+  .code-example h3 {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    margin-bottom: var(--space-3);
+    color: var(--color-text-secondary);
+  }
+
+  .code-example pre {
+    margin: 0;
+    overflow-x: auto;
+  }
+
+  .code-example code {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    color: var(--color-text-primary);
+  }
+
+  /* Best Practices */
+  .best-practices {
+    list-style: none;
+    padding: 0;
+  }
+
+  .best-practices li {
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--color-border);
+    line-height: 1.6;
+  }
+
+  .best-practices li:last-child {
+    border-bottom: none;
+  }
+
+  .best-practices code {
+    background: var(--color-bg-secondary);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  /* Features List */
+  .demo-section ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .demo-section li {
+    padding: var(--space-2) 0;
+    font-size: var(--text-base);
+  }
+</style>

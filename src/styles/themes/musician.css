@@ -139,3 +139,80 @@
   background: var(--color-accent);
   border-radius: 0;
 }
+
+/* ─── STUDIO SECTION (Video) ─── */
+.studio-section {
+  padding: var(--space-10) var(--gutter);
+  background: var(--color-bg-primary);
+  position: relative;
+  overflow: hidden;
+}
+
+.studio-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--grid-pattern);
+  background-size: var(--grid-size);
+  opacity: 0.05;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.studio-section__inner {
+  max-width: var(--content-wide);
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.studio-section__overline {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: var(--space-4);
+}
+
+.studio-section__title {
+  font-family: var(--font-display);
+  font-size: var(--text-fluid-2xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
+  text-transform: uppercase;
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-7);
+  line-height: 1.1;
+}
+
+.studio-section__caption {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  margin-top: var(--space-5);
+  letter-spacing: var(--tracking-wide);
+  line-height: 1.6;
+  max-width: 600px;
+}
+
+/* Video player theme overrides */
+.studio-section .video-player {
+  border-radius: 0;
+  box-shadow: 0 0 60px rgba(0, 255, 255, 0.15);
+}
+
+.studio-section .video-player__controls {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, transparent 100%);
+}
+
+.studio-section .video-player__control-btn {
+  background: rgba(0, 255, 255, 0.1);
+  border: 1px solid rgba(0, 255, 255, 0.2);
+}
+
+.studio-section .video-player__control-btn:hover {
+  background: rgba(0, 255, 255, 0.2);
+  border-color: var(--color-accent);
+}

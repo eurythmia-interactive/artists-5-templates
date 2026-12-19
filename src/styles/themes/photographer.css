@@ -224,3 +224,65 @@
   background: var(--color-accent);
   border-radius: 3px;
 }
+
+/* ─── BEHIND THE LENS SECTION (Video) ─── */
+.behind-the-lens-section {
+  padding: var(--space-12) var(--gutter);
+  background: var(--color-bg-primary);
+  position: relative;
+}
+
+.behind-the-lens-section__inner {
+  max-width: var(--content-wide);
+  margin: 0 auto;
+}
+
+.behind-the-lens-section__overline {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: var(--space-4);
+}
+
+.behind-the-lens-section__title {
+  font-family: var(--font-body);
+  font-size: var(--text-fluid-2xl);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-5);
+  line-height: 1.2;
+  font-style: italic;
+}
+
+.behind-the-lens-section__intro {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--weight-light);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-8);
+  line-height: 1.8;
+  max-width: 700px;
+}
+
+/* Video player theme overrides */
+.behind-the-lens-section .video-player {
+  border-radius: var(--radius-soft);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+}
+
+.behind-the-lens-section .video-player__controls {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 100%);
+}
+
+.behind-the-lens-section .video-player__control-btn {
+  background: rgba(212, 165, 116, 0.15);
+  backdrop-filter: blur(12px);
+}
+
+.behind-the-lens-section .video-player__control-btn:hover {
+  background: rgba(212, 165, 116, 0.25);
+}

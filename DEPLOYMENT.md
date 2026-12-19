@@ -4,11 +4,13 @@
 
 ```
 Total size: 960 KB (gzipped: ~200 KB)
-Pages: 6 HTML files
+Pages: 10 HTML files (6 artist pages + 4 video demo pages)
 CSS: 5 theme-specific files (4-18 KB each)
 Assets: Hashed for cache busting
 Sitemap: Auto-generated
 SEO: robots.txt included
+Video Player: ✅ Integrated with Cloudflare R2 support
+Local Videos: ✅ Test videos in /public/videos/
 ```
 
 ---
@@ -152,12 +154,19 @@ curl -I https://artists-5-templates.pages.dev
 
 ### **Test All Pages**
 
+**Artist Pages:**
 - [ ] https://artists-5-templates.pages.dev/
 - [ ] https://artists-5-templates.pages.dev/musician/
 - [ ] https://artists-5-templates.pages.dev/painter/
 - [ ] https://artists-5-templates.pages.dev/scenographer/
 - [ ] https://artists-5-templates.pages.dev/designer/
 - [ ] https://artists-5-templates.pages.dev/photographer/
+
+**Video Player Demo Pages:**
+- [ ] https://artists-5-templates.pages.dev/video-demo/
+- [ ] https://artists-5-templates.pages.dev/video-test/
+- [ ] https://artists-5-templates.pages.dev/local-video-test/
+- [ ] https://artists-5-templates.pages.dev/video-cloudflare-demo/
 
 ### **Verify SEO**
 
@@ -222,6 +231,104 @@ If you need environment-specific config:
 
 ---
 
+## **Cloudflare R2 Video Deployment**
+
+### **Overview**
+
+The project includes a high-performance VideoPlayer component with Cloudflare R2 integration. Videos are hosted on Cloudflare R2 for zero egress fees and global CDN delivery.
+
+### **Setup Steps**
+
+1. **Create R2 Bucket**
+   ```bash
+   # Via Cloudflare Dashboard
+   - Go to R2 Object Storage
+   - Click "Create bucket"
+   - Name: `artists-videos` (or your preferred name)
+   ```
+
+2. **Upload Videos**
+   ```bash
+   # Using Cloudflare Dashboard
+   - Navigate to your R2 bucket
+   - Click "Upload" and select video files
+   - Organize in folders: /videos/artist-name/
+   
+   # Or using R2 CLI (rclone)
+   rclone copy ./videos remote:artists-videos/videos/
+   ```
+
+3. **Configure Public Access**
+   ```bash
+   # Option A: Public bucket (simple)
+   - Enable "Public bucket access" in bucket settings
+   - Note your public URL: https://pub-xxxxx.r2.dev/your-bucket
+   
+   # Option B: Custom domain (recommended)
+   - Go to bucket settings → Custom domains
+   - Add domain: videos.yourdomain.com
+   - Configure DNS and SSL
+   ```
+
+4. **Set Environment Variable**
+   ```bash
+   # In Cloudflare Pages dashboard
+   - Go to Settings → Environment variables
+   - Add: PUBLIC_R2_BASE_URL=https://pub-xxxxx.r2.dev/your-bucket
+   ```
+
+5. **Update Video URLs**
+   ```astro
+   <!-- In your Astro components -->
+   <VideoPlayer
+     src={{ 
+       mp4: `${R2_BASE_URL}/videos/artist/video.mp4`,
+       webm: `${R2_BASE_URL}/videos/artist/video.webm`
+     }}
+     poster={`${R2_BASE_URL}/videos/artist/poster.webp`}
+     alt="Video description"
+   />
+   ```
+
+### **Video Encoding**
+
+For optimal performance, encode videos with FFmpeg:
+
+```bash
+# MP4 (H.264) - Primary format
+ffmpeg -i input.mov \
+  -c:v libx264 -preset slow -crf 22 \
+  -c:a aac -b:a 128k \
+  -movflags +faststart \
+  output.mp4
+
+# WebM (VP9) - Fallback format
+ffmpeg -i input.mov \
+  -c:v libvpx-vp9 -crf 31 -b:v 0 \
+  -c:a libopus -b:a 128k \
+  output.webm
+
+# Poster image
+ffmpeg -i video.mp4 -ss 00:00:10 -vframes 1 poster.webp
+```
+
+### **Testing**
+
+Test your video player with:
+- **Local videos:** http://localhost:4321/local-video-test
+- **Cloudflare R2:** http://localhost:4321/video-cloudflare-demo
+
+### **Documentation**
+
+See `CLOUDFLARE-R2-INTEGRATION.md` for:
+- Complete setup guide
+- Video encoding best practices
+- Performance optimization tips
+- Security considerations
+- Cost estimation examples
+
+---
+
 ## **Troubleshooting**
 
 ### **Build Fails**
@@ -275,6 +382,8 @@ If you need environment-specific config:
 ✅ **Cache headers** - Optimal browser caching  
 ✅ **Sitemap** - SEO-friendly  
 ✅ **Semantic HTML** - Accessibility  
+✅ **Video player** - Lazy loading, mobile optimization  
+✅ **Cloudflare R2** - Zero egress fees for videos  
 
 ### **Bundle Sizes**
 
@@ -326,6 +435,10 @@ cat dist/sitemap-index.xml
 4. **Set up monitoring** - Cloudflare Analytics dashboard
 5. **Enable preview deployments** - Test branches before merging
 6. **Add form backend** - For contact forms (Formspree, Netlify Forms)
+7. **Configure Cloudflare R2** - Set up video storage bucket
+8. **Upload videos to R2** - Encode and upload artist videos
+9. **Integrate VideoPlayer** - Add video player to artist pages
+10. **Test video playback** - Verify videos load and play correctly
 
 ---
 
@@ -334,6 +447,8 @@ cat dist/sitemap-index.xml
 - **Cloudflare Pages Docs:** https://developers.cloudflare.com/pages/
 - **Astro Docs:** https://docs.astro.build/
 - **Cloudflare Community:** https://community.cloudflare.com/
+- **Video Player Integration:** See VIDEO-PLAYER-INTEGRATION.md
+- **Cloudflare R2 Setup:** See CLOUDFLARE-R2-INTEGRATION.md
 
 ---
 

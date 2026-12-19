@@ -25,13 +25,28 @@ const {
   <!-- Sticky header with title + counter -->
   <div class="gallery-scroll__header">
     {title && <h2 class="gallery-scroll__title">{title}</h2>}
-    {showCounter && (
-      <div class="gallery-scroll__counter">
-        <span class="gallery-scroll__counter-current" id="scroll-counter">01</span>
-        <span class="gallery-scroll__counter-sep">/</span>
-        <span class="gallery-scroll__counter-total">{String(items.length).padStart(2, '0')}</span>
+    <div class="gallery-scroll__controls-wrapper">
+      {showCounter && (
+        <div class="gallery-scroll__counter">
+          <span class="gallery-scroll__counter-current" id="scroll-counter">01</span>
+          <span class="gallery-scroll__counter-sep">/</span>
+          <span class="gallery-scroll__counter-total">{String(items.length).padStart(2, '0')}</span>
+        </div>
+      )}
+      <!-- Navigation arrows -->
+      <div class="gallery-scroll__nav">
+        <button class="gallery-scroll__nav-btn gallery-scroll__nav-btn--prev" id="scroll-prev" aria-label="Previous image">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button class="gallery-scroll__nav-btn gallery-scroll__nav-btn--next" id="scroll-next" aria-label="Next image">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
       </div>
-    )}
+    </div>
   </div>
 
   <!-- Horizontal scroll container -->
@@ -109,15 +124,57 @@ const {
     color: var(--color-text-muted);
   }
 
+  .gallery-scroll__controls-wrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+  }
+
+  /* ─── NAVIGATION ARROWS ─── */
+  .gallery-scroll__nav {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .gallery-scroll__nav-btn {
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--color-text-secondary);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--duration-fast) var(--ease-primary);
+  }
+
+  .gallery-scroll__nav-btn:hover {
+    background: var(--color-text-primary);
+    color: var(--color-bg-primary);
+    border-color: var(--color-text-primary);
+  }
+
+  .gallery-scroll__nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .gallery-scroll__nav-btn:disabled:hover {
+    background: transparent;
+    color: var(--color-text-secondary);
+    border-color: var(--color-text-secondary);
+  }
+
   /* ─── HORIZONTAL TRACK ─── */
   .gallery-scroll__track {
     display: flex;
     gap: var(--space-5);
     padding: var(--space-7) var(--gutter);
     overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    overflow-y: hidden;
+    max-width: 100vw;
     scroll-behavior: smooth;
   }
 
@@ -128,7 +185,6 @@ const {
   /* ─── ITEMS ─── */
   .gallery-scroll__item {
     flex: 0 0 var(--item-width);
-    scroll-snap-align: start;
     position: relative;
   }
 
@@ -204,6 +260,16 @@ const {
     .gallery-scroll__progress {
       margin: 0 var(--gutter-mobile) var(--space-5);
     }
+
+    .gallery-scroll__nav-btn {
+      width: 36px;
+      height: 36px;
+    }
+
+    .gallery-scroll__nav-btn svg {
+      width: 20px;
+      height: 20px;
+    }
   }
 </style>
 
@@ -213,22 +279,191 @@ const {
    * ─────────────────────────────────────────────────────────
    * 1. Converts vertical wheel events to horizontal scroll
    * 2. Updates counter and progress bar on scroll
+   * 3. Navigation arrows for prev/next
+   * 4. Touch/swipe support for mobile
    */
   (function initHorizontalScroll() {
     const track = document.getElementById('scroll-track');
     const counter = document.getElementById('scroll-counter');
     const progress = document.getElementById('scroll-progress');
-    if (!track) return;
+    const prevBtn = document.getElementById('scroll-prev');
+    const nextBtn = document.getElementById('scroll-next');
+    
+    if (!track) {
+      console.error('Gallery scroll track not found');
+      return;
+    }
 
-    // Convert vertical scroll to horizontal
+    console.log('Gallery scroll initialized', {
+      trackWidth: track.scrollWidth,
+      clientWidth: track.clientWidth,
+      hasOverflow: track.scrollWidth > track.clientWidth
+    });
+
+    // Get all items for navigation
+    const items = track.querySelectorAll('.gallery-scroll__item');
+    let currentIndex = 0;
+
+    // ─── NAVIGATION FUNCTIONS ───
+    function scrollToIndex(index) {
+      if (index < 0) index = 0;
+      if (index >= items.length) index = items.length - 1;
+      
+      const item = items[index];
+      if (item) {
+        const trackRect = track.getBoundingClientRect();
+        const itemRect = item.getBoundingClientRect();
+        const scrollOffset = itemRect.left - trackRect.left + track.scrollLeft;
+        
+        console.log('Scrolling to index', { index, scrollOffset, currentScrollLeft: track.scrollLeft });
+        
+        track.scrollTo({
+          left: scrollOffset,
+          behavior: 'smooth'
+        });
+        
+        currentIndex = index;
+        updateUI();
+      }
+    }
+
+    function scrollNext() {
+      scrollToIndex(currentIndex + 1);
+    }
+
+    function scrollPrev() {
+      scrollToIndex(currentIndex - 1);
+    }
+
+    // ─── ARROW BUTTON HANDLERS ───
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        console.log('Previous button clicked');
+        scrollPrev();
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        console.log('Next button clicked');
+        scrollNext();
+      });
+    }
+
+    // ─── WHEEL EVENT (vertical to horizontal) ───
+    let wheelTimeout;
     track.addEventListener('wheel', (e) => {
+      console.log('Wheel event fired', { deltaY: e.deltaY, deltaX: e.deltaX });
+      
+      // Only convert if vertical scroll is dominant
       if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        // Check if we can scroll horizontally
+        const canScrollLeft = track.scrollLeft > 0;
+        const canScrollRight = track.scrollLeft < (track.scrollWidth - track.clientWidth - 1);
+        
+        // If scrolling up and we're at the start, or scrolling down and we're at the end,
+        // allow normal vertical scroll to continue
+        const scrollingUp = e.deltaY < 0;
+        const scrollingDown = e.deltaY > 0;
+        
+        if ((scrollingUp && !canScrollLeft) || (scrollingDown && !canScrollRight)) {
+          // At the edge, allow vertical scroll to continue naturally
+          console.log('At edge, allowing vertical scroll');
+          return;
+        }
+        
+        // Otherwise, hijack the scroll for horizontal movement
         e.preventDefault();
-        track.scrollLeft += e.deltaY;
+        
+        // Smooth horizontal scroll based on vertical wheel
+        const scrollAmount = e.deltaY * 2; // Multiply for faster scroll
+        const beforeScroll = track.scrollLeft;
+        
+        track.scrollLeft += scrollAmount;
+        
+        // Log after a frame to see if scroll actually happened
+        requestAnimationFrame(() => {
+          const afterScroll = track.scrollLeft;
+          console.log('Scrolled horizontally', { 
+            beforeScroll, 
+            afterScroll, 
+            scrollAmount,
+            scrollChanged: beforeScroll !== afterScroll,
+            maxScrollLeft: track.scrollWidth - track.clientWidth
+          });
+        });
+        
+        // Debounce the UI update
+        clearTimeout(wheelTimeout);
+        wheelTimeout = setTimeout(() => {
+          updateCurrentIndex();
+          updateUI();
+        }, 100);
       }
     }, { passive: false });
 
-    // Update counter + progress on scroll
+    // ─── TOUCH/SWIPE SUPPORT ───
+    let touchStartX = 0;
+    let touchEndX = 0;
+    let isSwiping = false;
+
+    track.addEventListener('touchstart', (e) => {
+      touchStartX = e.touches[0].clientX;
+      isSwiping = true;
+    }, { passive: true });
+
+    track.addEventListener('touchmove', (e) => {
+      if (!isSwiping) return;
+      touchEndX = e.touches[0].clientX;
+    }, { passive: true });
+
+    track.addEventListener('touchend', () => {
+      if (!isSwiping) return;
+      
+      const swipeDistance = touchStartX - touchEndX;
+      const minSwipeDistance = 50; // Minimum pixels to trigger swipe
+      
+      if (Math.abs(swipeDistance) > minSwipeDistance) {
+        if (swipeDistance > 0) {
+          // Swiped left → next
+          scrollNext();
+        } else {
+          // Swiped right → prev
+          scrollPrev();
+        }
+      }
+      
+      isSwiping = false;
+    }, { passive: true });
+
+    // ─── KEYBOARD NAVIGATION ───
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        scrollPrev();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        scrollNext();
+      }
+    });
+
+    // Make track focusable for keyboard nav
+    track.setAttribute('tabindex', '0');
+
+    // ─── UPDATE FUNCTIONS ───
+    function updateCurrentIndex() {
+      const trackRect = track.getBoundingClientRect();
+      const trackCenter = trackRect.left + trackRect.width / 2;
+      
+      items.forEach((item, i) => {
+        const rect = item.getBoundingClientRect();
+        // Check if this item is closest to center
+        if (rect.left <= trackCenter && rect.right >= trackCenter) {
+          currentIndex = i;
+        }
+      });
+    }
+
     function updateUI() {
       const scrollLeft = track.scrollLeft;
       const maxScroll = track.scrollWidth - track.clientWidth;
@@ -239,25 +474,28 @@ const {
         progress.style.width = `${progressPercent}%`;
       }
 
-      // Update counter — find which item is most visible
+      // Update counter
       if (counter) {
-        const items = track.querySelectorAll('.gallery-scroll__item');
-        let currentIndex = 0;
-
-        items.forEach((item, i) => {
-          const rect = item.getBoundingClientRect();
-          const trackRect = track.getBoundingClientRect();
-          if (rect.left <= trackRect.left + trackRect.width / 2) {
-            currentIndex = i;
-          }
-        });
-
         counter.textContent = String(currentIndex + 1).padStart(2, '0');
+      }
+
+      // Update button states
+      if (prevBtn) {
+        prevBtn.disabled = currentIndex === 0;
+      }
+      if (nextBtn) {
+        nextBtn.disabled = currentIndex === items.length - 1;
       }
     }
 
+    // ─── SCROLL EVENT LISTENER ───
+    let scrollTimeout;
     track.addEventListener('scroll', () => {
-      requestAnimationFrame(updateUI);
+      clearTimeout(scrollTimeout);
+      scrollTimeout = setTimeout(() => {
+        updateCurrentIndex();
+        updateUI();
+      }, 50);
     }, { passive: true });
 
     // Initial state

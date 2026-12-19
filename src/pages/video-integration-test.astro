@@ -1,0 +1,156 @@
+---
+/**
+ * Video Integration Test Page
+ * Quick verification that all 5 artist video integrations are working
+ */
+
+import ArtistTemplateLayout from '@layouts/ArtistTemplateLayout.astro';
+import VideoPlayer from '@modules/VideoPlayer.astro';
+---
+
+<ArtistTemplateLayout
+  title="Video Integration Test - All 5 Artists"
+  description="Testing video player integration with local videos"
+>
+  <div style="max-width: 1200px; margin: 0 auto; padding: 2rem;">
+    <h1 style="font-size: 2rem; margin-bottom: 2rem; text-align: center;">
+      🎬 Video Integration Test - Local Videos
+    </h1>
+    
+    <p style="text-align: center; margin-bottom: 3rem; opacity: 0.7;">
+      All 5 artist templates now have video player integration using local test videos.
+    </p>
+
+    <!-- Test 1: Musician (21:9, autoplay, loop) -->
+    <section style="margin-bottom: 4rem;">
+      <h2 style="font-size: 1.5rem; margin-bottom: 1rem; color: #00FFFF;">
+        1. Kael Void - The Sonic Architect (21:9, Autoplay, Loop)
+      </h2>
+      <VideoPlayer
+        src={{
+          mp4: '/videos/kael-void/video.mp4',
+          webm: '/videos/kael-void/video.webm'
+        }}
+        poster="/videos/kael-void/poster.webp"
+        alt="Kael Void studio session"
+        autoplay={true}
+        muted={true}
+        loop={true}
+        aspectRatio="21:9"
+      />
+      <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.6;">
+        Path: /videos/kael-void/video.mp4
+      </p>
+    </section>
+
+    <!-- Test 2: Painter (4:3, manual play) -->
+    <section style="margin-bottom: 4rem;">
+      <h2 style="font-size: 1.5rem; margin-bottom: 1rem; color: #C9A66B;">
+        2. Elara Voss - The Canvas Curator (4:3, Manual Play)
+      </h2>
+      <VideoPlayer
+        src={{
+          mp4: '/videos/elara-voss/video.mp4',
+          webm: '/videos/elara-voss/video.webm'
+        }}
+        poster="/videos/elara-voss/poster.webp"
+        alt="Elara Voss painting timelapse"
+        autoplay={false}
+        muted={false}
+        loop={false}
+        aspectRatio="4:3"
+      />
+      <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.6;">
+        Path: /videos/elara-voss/video.mp4
+      </p>
+    </section>
+
+    <!-- Test 3: Scenographer (21:9, autoplay, loop) -->
+    <section style="margin-bottom: 4rem;">
+      <h2 style="font-size: 1.5rem; margin-bottom: 1rem; color: #00E5FF;">
+        3. Marcus Kane - The Spatial Illusionist (21:9, Autoplay, Loop)
+      </h2>
+      <VideoPlayer
+        src={{
+          mp4: '/videos/marcus-kane/video.mp4',
+          webm: '/videos/marcus-kane/video.webm'
+        }}
+        poster="/videos/marcus-kane/poster.webp"
+        alt="Marcus Kane stage transformation"
+        autoplay={true}
+        muted={true}
+        loop={true}
+        aspectRatio="21:9"
+      />
+      <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.6;">
+        Path: /videos/marcus-kane/video.mp4
+      </p>
+    </section>
+
+    <!-- Test 4: Designer (1:1, autoplay, loop) -->
+    <section style="margin-bottom: 4rem;">
+      <h2 style="font-size: 1.5rem; margin-bottom: 1rem; color: #FF0000;">
+        4. Yuki Tanaka - The Grid Master (1:1, Autoplay, Loop)
+      </h2>
+      <VideoPlayer
+        src={{
+          mp4: '/videos/yuki-tanaka/video.mp4',
+          webm: '/videos/yuki-tanaka/video.webm'
+        }}
+        poster="/videos/yuki-tanaka/poster.webp"
+        alt="Yuki Tanaka system in motion"
+        autoplay={true}
+        muted={true}
+        loop={true}
+        aspectRatio="1:1"
+      />
+      <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.6;">
+        Path: /videos/yuki-tanaka/video.mp4
+      </p>
+    </section>
+
+    <!-- Test 5: Photographer (21:9, manual play) -->
+    <section style="margin-bottom: 4rem;">
+      <h2 style="font-size: 1.5rem; margin-bottom: 1rem; color: #D4A574;">
+        5. Ana Reyes - The Visual Archivist (21:9, Manual Play)
+      </h2>
+      <VideoPlayer
+        src={{
+          mp4: '/videos/ana-reyes/video.mp4',
+          webm: '/videos/ana-reyes/video.webm'
+        }}
+        poster="/videos/ana-reyes/poster.webp"
+        alt="Ana Reyes behind the lens"
+        autoplay={false}
+        muted={false}
+        loop={false}
+        aspectRatio="21:9"
+      />
+      <p style="margin-top: 1rem; font-size: 0.9rem; opacity: 0.6;">
+        Path: /videos/ana-reyes/video.mp4
+      </p>
+    </section>
+
+    <!-- Summary -->
+    <section style="background: rgba(255,255,255,0.05); padding: 2rem; border-radius: 8px; margin-top: 3rem;">
+      <h2 style="font-size: 1.5rem; margin-bottom: 1rem;">✅ Integration Complete</h2>
+      <ul style="line-height: 1.8;">
+        <li>All 5 video players are using local videos from /public/videos/</li>
+        <li>Each artist has their own video directory with MP4, WebM, and poster</li>
+        <li>Theme-specific styling is applied in each template</li>
+        <li>Aspect ratios: 21:9 (3 artists), 4:3 (1 artist), 1:1 (1 artist)</li>
+        <li>Autoplay: 3 artists (Musician, Scenographer, Designer)</li>
+        <li>Manual play: 2 artists (Painter, Photographer)</li>
+      </ul>
+      
+      <h3 style="margin-top: 2rem; margin-bottom: 1rem;">🔗 Test Each Artist Page:</h3>
+      <ul style="line-height: 2;">
+        <li><a href="/musician" style="color: #00FFFF;">/musician</a> - The Sonic Architect</li>
+        <li><a href="/painter" style="color: #C9A66B;">/painter</a> - The Canvas Curator</li>
+        <li><a href="/scenographer" style="color: #00E5FF;">/scenographer</a> - The Spatial Illusionist</li>
+        <li><a href="/designer" style="color: #FF0000;">/designer</a> - The Grid Master</li>
+        <li><a href="/photographer" style="color: #D4A574;">/photographer</a> - The Visual Archivist</li>
+      </ul>
+    </section>
+  </div>
+</ArtistTemplateLayout>
